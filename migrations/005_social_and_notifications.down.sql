@@ -1,0 +1,6 @@
+DROP TABLE IF EXISTS device_tokens;
+DROP TABLE IF EXISTS notifications;
+DROP TABLE IF EXISTS group_members;
+DROP TABLE IF EXISTS groups;
+DROP TABLE IF EXISTS likes;
+DROP TABLE IF EXISTS comments;
