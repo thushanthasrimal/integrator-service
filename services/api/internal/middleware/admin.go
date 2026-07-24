@@ -15,7 +15,7 @@ func RequireAdmin(users *repository.UserRepository) fiber.Handler {
 		if !ok {
 			return response.Fail(c, apperrors.Unauthorized("missing auth context"))
 		}
-		user, err := users.GetByCognitoSub(c.Context(), claims.Sub)
+		user, err := users.GetByFirebaseUID(c.Context(), claims.Sub)
 		if err != nil {
 			return response.Fail(c, apperrors.Unauthorized("user profile not synced"))
 		}

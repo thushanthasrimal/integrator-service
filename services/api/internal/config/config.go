@@ -16,9 +16,7 @@ type Config struct {
 
 	DatabaseURL string
 
-	CognitoRegion     string
-	CognitoUserPoolID string
-	CognitoAppClientID string
+	FirebaseProjectID string
 	AuthDisabled      bool
 
 	PayHereMerchantID     string
@@ -30,8 +28,8 @@ type Config struct {
 	VerificationFeeLKR string
 	ListingFeeLKR      string
 
-	S3Bucket          string
-	S3Region          string
+	S3Bucket           string
+	S3Region           string
 	S3PresignExpirySec int
 }
 
@@ -43,14 +41,12 @@ func Load() (*Config, error) {
 	payHereSandbox, _ := strconv.ParseBool(getEnv("PAYHERE_SANDBOX", "true"))
 
 	cfg := &Config{
-		Port:               getEnv("PORT", "8080"),
-		Env:                getEnv("ENV", "development"),
-		LogLevel:           getEnv("LOG_LEVEL", "info"),
-		DatabaseURL:        os.Getenv("DATABASE_URL"),
-		CognitoRegion:      os.Getenv("COGNITO_REGION"),
-		CognitoUserPoolID:  os.Getenv("COGNITO_USER_POOL_ID"),
-		CognitoAppClientID: os.Getenv("COGNITO_APP_CLIENT_ID"),
-		AuthDisabled:       authDisabled,
+		Port:                  getEnv("PORT", "8080"),
+		Env:                   getEnv("ENV", "development"),
+		LogLevel:              getEnv("LOG_LEVEL", "info"),
+		DatabaseURL:           os.Getenv("DATABASE_URL"),
+		FirebaseProjectID:     getEnv("FIREBASE_PROJECT_ID", "gearhound-a73a1"),
+		AuthDisabled:          authDisabled,
 		PayHereMerchantID:     os.Getenv("PAYHERE_MERCHANT_ID"),
 		PayHereMerchantSecret: os.Getenv("PAYHERE_MERCHANT_SECRET"),
 		PayHereSandbox:        payHereSandbox,
@@ -73,27 +69,22 @@ func (c *Config) validate() error {
 	if c.Port == "" {
 		return fmt.Errorf("PORT is required")
 	}
-	if !c.AuthDisabled {
-		if c.CognitoRegion == "" || c.CognitoUserPoolID == "" {
-			// Allow empty in development with AUTH_DISABLED; warn via IsAuthConfigured
-		}
-	}
 	return nil
 }
 
-// IsAuthConfigured returns true when Cognito JWT validation can run.
+// IsAuthConfigured returns true when Firebase JWT validation can run.
 func (c *Config) IsAuthConfigured() bool {
-	return c.CognitoRegion != "" && c.CognitoUserPoolID != ""
+	return c.FirebaseProjectID != ""
 }
 
-// CognitoIssuer returns the JWT issuer URL for the user pool.
-func (c *Config) CognitoIssuer() string {
-	return fmt.Sprintf("https://cognito-idp.%s.amazonaws.com/%s", c.CognitoRegion, c.CognitoUserPoolID)
+// FirebaseIssuer returns the JWT issuer for Firebase ID tokens.
+func (c *Config) FirebaseIssuer() string {
+	return fmt.Sprintf("https://securetoken.google.com/%s", c.FirebaseProjectID)
 }
 
-// CognitoJWKSURL returns the JWKS endpoint for token verification.
-func (c *Config) CognitoJWKSURL() string {
-	return c.CognitoIssuer() + "/.well-known/jwks.json"
+// FirebaseJWKSURL returns the JWKS endpoint for Firebase ID token verification.
+func (c *Config) FirebaseJWKSURL() string {
+	return "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"
 }
 
 func getEnv(key, fallback string) string {

@@ -1,0 +1,1451 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "GearHound API",
+    "version": "1.0.0",
+    "description": "Import this OpenAPI file into Postman if the collection import stays empty."
+  },
+  "servers": [
+    {
+      "url": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health check",
+        "tags": [
+          "02 Health"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/auth/sync-profile": {
+      "post": {
+        "summary": "Sync profile",
+        "tags": [
+          "03 Auth and Users"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "name": "Thush"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/users/me": {
+      "get": {
+        "summary": "Get me",
+        "tags": [
+          "03 Auth and Users"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "put": {
+        "summary": "Update me",
+        "tags": [
+          "03 Auth and Users"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "name": "Thush Updated",
+                "phone": "+94771234567"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/users/{{userId}}": {
+      "get": {
+        "summary": "Get user by id",
+        "tags": [
+          "03 Auth and Users"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/users/{{userId}}/follow": {
+      "post": {
+        "summary": "Follow user",
+        "tags": [
+          "03 Auth and Users"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {}
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Unfollow user",
+        "tags": [
+          "03 Auth and Users"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/vehicles": {
+      "post": {
+        "summary": "Create vehicle",
+        "tags": [
+          "04 Vehicles"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "brand": "Honda",
+                "model": "Civic",
+                "year": 2018,
+                "chassis_no": "CHS-001",
+                "engine_no": "ENG-001",
+                "mileage": 45000,
+                "description": "Well maintained"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/users/me/vehicles": {
+      "get": {
+        "summary": "List my vehicles",
+        "tags": [
+          "04 Vehicles"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/vehicles/{{vehicleId}}": {
+      "get": {
+        "summary": "Get vehicle",
+        "tags": [
+          "04 Vehicles"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "put": {
+        "summary": "Update vehicle",
+        "tags": [
+          "04 Vehicles"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "mileage": 46000,
+                "description": "Updated"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete vehicle",
+        "tags": [
+          "04 Vehicles"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/vehicles/{{vehicleId}}/verification": {
+      "get": {
+        "summary": "Get vehicle verification",
+        "tags": [
+          "04 Vehicles"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/vehicles/{{vehicleId}}/follow": {
+      "post": {
+        "summary": "Follow vehicle",
+        "tags": [
+          "04 Vehicles"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {}
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Unfollow vehicle",
+        "tags": [
+          "04 Vehicles"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/vehicles/{{vehicleId}}/media/presign": {
+      "post": {
+        "summary": "Presign media",
+        "tags": [
+          "04 Vehicles"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "filename": "photo.jpg",
+                "content_type": "image/jpeg",
+                "media_type": "image"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/vehicles/{{vehicleId}}/media/confirm": {
+      "post": {
+        "summary": "Confirm media",
+        "tags": [
+          "04 Vehicles"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "s3_key": "media/example.jpg",
+                "media_type": "image",
+                "sort_order": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/vehicles/{{vehicleId}}/documents/presign": {
+      "post": {
+        "summary": "Presign document",
+        "tags": [
+          "04 Vehicles"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "filename": "rc.pdf",
+                "content_type": "application/pdf",
+                "doc_type": "registration"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/vehicles/{{vehicleId}}/documents/confirm": {
+      "post": {
+        "summary": "Confirm document",
+        "tags": [
+          "04 Vehicles"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "s3_key": "docs/rc.pdf",
+                "doc_type": "registration"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/vehicles/{{vehicleId}}/modifications": {
+      "post": {
+        "summary": "Create modification",
+        "tags": [
+          "04 Vehicles"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "title": "Sports exhaust",
+                "description": "Aftermarket",
+                "installed_at": "2024-01-15"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/vehicles/{{vehicleId}}/modifications/{{modId}}": {
+      "put": {
+        "summary": "Update modification",
+        "tags": [
+          "04 Vehicles"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "title": "Sports exhaust updated"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete modification",
+        "tags": [
+          "04 Vehicles"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/marketplace/listings": {
+      "post": {
+        "summary": "Create listing",
+        "tags": [
+          "05 Marketplace"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "vehicle_id": "{{vehicleId}}",
+                "price": "2500000",
+                "currency": "LKR",
+                "auction_enabled": false
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "Search listings",
+        "tags": [
+          "05 Marketplace"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/marketplace/listings/{{listingId}}": {
+      "put": {
+        "summary": "Update listing",
+        "tags": [
+          "05 Marketplace"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "price": "2400000",
+                "currency": "LKR"
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "Get listing",
+        "tags": [
+          "05 Marketplace"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/marketplace/listings/{{listingId}}/publish": {
+      "post": {
+        "summary": "Publish listing",
+        "tags": [
+          "05 Marketplace"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {}
+            }
+          }
+        }
+      }
+    },
+    "/v1/marketplace/listings/{{listingId}}/save": {
+      "post": {
+        "summary": "Save listing",
+        "tags": [
+          "05 Marketplace"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {}
+            }
+          }
+        }
+      }
+    },
+    "/v1/marketplace/listings/{{listingId}}/bids": {
+      "post": {
+        "summary": "Place bid",
+        "tags": [
+          "05 Marketplace"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "amount": "100000"
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "List bids",
+        "tags": [
+          "05 Marketplace"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/payments/create-verification": {
+      "post": {
+        "summary": "Create verification payment",
+        "tags": [
+          "06 Payments"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "verification_request_id": "{{verificationRequestId}}"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/payments/create-listing": {
+      "post": {
+        "summary": "Create listing payment",
+        "tags": [
+          "06 Payments"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "listing_id": "{{listingId}}"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/payments/webhook/payhere": {
+      "post": {
+        "summary": "PayHere webhook public",
+        "tags": [
+          "06 Payments"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "merchant_id": "example",
+                "order_id": "order-1",
+                "payment_id": "pay-1",
+                "status_code": "2",
+                "md5sig": "dummy"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/inspection-centers/nearby": {
+      "get": {
+        "summary": "Nearby inspection centers",
+        "tags": [
+          "07 Inspection and Verification"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/inspection-centers/{{centerId}}": {
+      "get": {
+        "summary": "Get inspection center",
+        "tags": [
+          "07 Inspection and Verification"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/verification-requests": {
+      "post": {
+        "summary": "Create verification request",
+        "tags": [
+          "07 Inspection and Verification"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "vehicle_id": "{{vehicleId}}",
+                "inspection_center_id": "{{centerId}}",
+                "inspection_date": "2026-08-01"
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "List verification requests",
+        "tags": [
+          "07 Inspection and Verification"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/verification-requests/{{verificationRequestId}}": {
+      "get": {
+        "summary": "Get verification request",
+        "tags": [
+          "07 Inspection and Verification"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/verification-requests/{{verificationRequestId}}/documents/presign": {
+      "post": {
+        "summary": "Presign verification document",
+        "tags": [
+          "07 Inspection and Verification"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "filename": "report.pdf",
+                "content_type": "application/pdf",
+                "doc_type": "report"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/verification-requests/{{verificationRequestId}}/documents/confirm": {
+      "post": {
+        "summary": "Confirm verification document",
+        "tags": [
+          "07 Inspection and Verification"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "s3_key": "verification/report.pdf",
+                "doc_type": "report"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/vehicles/{{vehicleId}}/comments": {
+      "post": {
+        "summary": "Create comment",
+        "tags": [
+          "08 Social"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "body": "Nice ride!"
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "List comments",
+        "tags": [
+          "08 Social"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/vehicles/{{vehicleId}}/comments/{{commentId}}": {
+      "delete": {
+        "summary": "Delete comment",
+        "tags": [
+          "08 Social"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/vehicles/{{vehicleId}}/likes": {
+      "post": {
+        "summary": "Like vehicle",
+        "tags": [
+          "08 Social"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {}
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Unlike vehicle",
+        "tags": [
+          "08 Social"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/groups": {
+      "post": {
+        "summary": "Create group",
+        "tags": [
+          "08 Social"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "name": "Civic Club",
+                "description": "Owners"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/groups/{{groupId}}": {
+      "get": {
+        "summary": "Get group",
+        "tags": [
+          "08 Social"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "put": {
+        "summary": "Update group",
+        "tags": [
+          "08 Social"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "name": "Civic Club LK"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete group",
+        "tags": [
+          "08 Social"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/groups/{{groupId}}/join": {
+      "post": {
+        "summary": "Join group",
+        "tags": [
+          "08 Social"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {}
+            }
+          }
+        }
+      }
+    },
+    "/v1/notifications": {
+      "get": {
+        "summary": "List notifications",
+        "tags": [
+          "08 Social"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/notifications/{{notificationId}}/read": {
+      "put": {
+        "summary": "Mark notification read",
+        "tags": [
+          "08 Social"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {}
+            }
+          }
+        }
+      }
+    },
+    "/v1/devices/register": {
+      "post": {
+        "summary": "Register device",
+        "tags": [
+          "08 Social"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "fcm_token": "sample-fcm-token",
+                "platform": "android"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/verification-requests/{{verificationRequestId}}/approve": {
+      "post": {
+        "summary": "Approve verification",
+        "tags": [
+          "09 Admin"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {}
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/verification-requests/{{verificationRequestId}}/reject": {
+      "post": {
+        "summary": "Reject verification",
+        "tags": [
+          "09 Admin"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "admin_notes": "Documents incomplete"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/inspection-centers": {
+      "post": {
+        "summary": "Create inspection center",
+        "tags": [
+          "09 Admin"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "name": "New Partner Garage",
+                "location": "Kandy, Sri Lanka",
+                "latitude": 7.2906,
+                "longitude": 80.6337,
+                "rating": 4.5,
+                "verified_partner": true
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

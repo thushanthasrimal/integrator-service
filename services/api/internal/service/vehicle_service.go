@@ -22,8 +22,8 @@ func NewVehicleService(vehicles *repository.VehicleRepository, users *repository
 	return &VehicleService{vehicles: vehicles, users: users, storage: s3}
 }
 
-func (s *VehicleService) resolveUser(ctx context.Context, cognitoSub string) (*domain.User, error) {
-	user, err := s.users.GetByCognitoSub(ctx, cognitoSub)
+func (s *VehicleService) resolveUser(ctx context.Context, firebaseUID string) (*domain.User, error) {
+	user, err := s.users.GetByFirebaseUID(ctx, firebaseUID)
 	if err != nil {
 		if isNotFound(err) {
 			return nil, apperrors.Unauthorized("user profile not synced")
@@ -33,8 +33,8 @@ func (s *VehicleService) resolveUser(ctx context.Context, cognitoSub string) (*d
 	return user, nil
 }
 
-func (s *VehicleService) Create(ctx context.Context, cognitoSub string, in domain.CreateVehicleInput) (*domain.Vehicle, error) {
-	user, err := s.resolveUser(ctx, cognitoSub)
+func (s *VehicleService) Create(ctx context.Context, firebaseUID string, in domain.CreateVehicleInput) (*domain.Vehicle, error) {
+	user, err := s.resolveUser(ctx, firebaseUID)
 	if err != nil {
 		return nil, err
 	}
@@ -57,16 +57,16 @@ func (s *VehicleService) GetByID(ctx context.Context, id uuid.UUID, includeRelat
 	return v, nil
 }
 
-func (s *VehicleService) ListMine(ctx context.Context, cognitoSub string) ([]domain.Vehicle, error) {
-	user, err := s.resolveUser(ctx, cognitoSub)
+func (s *VehicleService) ListMine(ctx context.Context, firebaseUID string) ([]domain.Vehicle, error) {
+	user, err := s.resolveUser(ctx, firebaseUID)
 	if err != nil {
 		return nil, err
 	}
 	return s.vehicles.ListByOwner(ctx, user.ID)
 }
 
-func (s *VehicleService) Update(ctx context.Context, cognitoSub string, id uuid.UUID, in domain.UpdateVehicleInput) (*domain.Vehicle, error) {
-	user, err := s.resolveUser(ctx, cognitoSub)
+func (s *VehicleService) Update(ctx context.Context, firebaseUID string, id uuid.UUID, in domain.UpdateVehicleInput) (*domain.Vehicle, error) {
+	user, err := s.resolveUser(ctx, firebaseUID)
 	if err != nil {
 		return nil, err
 	}
@@ -80,8 +80,8 @@ func (s *VehicleService) Update(ctx context.Context, cognitoSub string, id uuid.
 	return s.vehicles.Update(ctx, id, in)
 }
 
-func (s *VehicleService) Delete(ctx context.Context, cognitoSub string, id uuid.UUID) error {
-	user, err := s.resolveUser(ctx, cognitoSub)
+func (s *VehicleService) Delete(ctx context.Context, firebaseUID string, id uuid.UUID) error {
+	user, err := s.resolveUser(ctx, firebaseUID)
 	if err != nil {
 		return err
 	}
@@ -95,8 +95,8 @@ func (s *VehicleService) Delete(ctx context.Context, cognitoSub string, id uuid.
 	return s.vehicles.Delete(ctx, id)
 }
 
-func (s *VehicleService) PresignMedia(ctx context.Context, cognitoSub string, vehicleID uuid.UUID, in domain.PresignUploadInput) (*domain.PresignUploadResponse, error) {
-	if err := s.ensureOwner(ctx, cognitoSub, vehicleID); err != nil {
+func (s *VehicleService) PresignMedia(ctx context.Context, firebaseUID string, vehicleID uuid.UUID, in domain.PresignUploadInput) (*domain.PresignUploadResponse, error) {
+	if err := s.ensureOwner(ctx, firebaseUID, vehicleID); err != nil {
 		return nil, err
 	}
 	mediaType := in.MediaType
@@ -111,8 +111,8 @@ func (s *VehicleService) PresignMedia(ctx context.Context, cognitoSub string, ve
 	return &domain.PresignUploadResponse{UploadURL: url, S3Key: key, ExpiresIn: exp}, nil
 }
 
-func (s *VehicleService) ConfirmMedia(ctx context.Context, cognitoSub string, vehicleID uuid.UUID, in domain.ConfirmUploadInput) (*domain.VehicleMedia, error) {
-	if err := s.ensureOwner(ctx, cognitoSub, vehicleID); err != nil {
+func (s *VehicleService) ConfirmMedia(ctx context.Context, firebaseUID string, vehicleID uuid.UUID, in domain.ConfirmUploadInput) (*domain.VehicleMedia, error) {
+	if err := s.ensureOwner(ctx, firebaseUID, vehicleID); err != nil {
 		return nil, err
 	}
 	sortOrder := 0
@@ -126,8 +126,8 @@ func (s *VehicleService) ConfirmMedia(ctx context.Context, cognitoSub string, ve
 	return s.vehicles.AddMedia(ctx, vehicleID, in.S3Key, mediaType, sortOrder)
 }
 
-func (s *VehicleService) PresignDocument(ctx context.Context, cognitoSub string, vehicleID uuid.UUID, in domain.PresignUploadInput) (*domain.PresignUploadResponse, error) {
-	if err := s.ensureOwner(ctx, cognitoSub, vehicleID); err != nil {
+func (s *VehicleService) PresignDocument(ctx context.Context, firebaseUID string, vehicleID uuid.UUID, in domain.PresignUploadInput) (*domain.PresignUploadResponse, error) {
+	if err := s.ensureOwner(ctx, firebaseUID, vehicleID); err != nil {
 		return nil, err
 	}
 	key := s.storage.BuildKey(fmt.Sprintf("vehicles/%s/documents", vehicleID), in.Filename)
@@ -138,8 +138,8 @@ func (s *VehicleService) PresignDocument(ctx context.Context, cognitoSub string,
 	return &domain.PresignUploadResponse{UploadURL: url, S3Key: key, ExpiresIn: exp}, nil
 }
 
-func (s *VehicleService) ConfirmDocument(ctx context.Context, cognitoSub string, vehicleID uuid.UUID, in domain.ConfirmUploadInput) (*domain.VehicleDocument, error) {
-	if err := s.ensureOwner(ctx, cognitoSub, vehicleID); err != nil {
+func (s *VehicleService) ConfirmDocument(ctx context.Context, firebaseUID string, vehicleID uuid.UUID, in domain.ConfirmUploadInput) (*domain.VehicleDocument, error) {
+	if err := s.ensureOwner(ctx, firebaseUID, vehicleID); err != nil {
 		return nil, err
 	}
 	docType := in.DocType
@@ -164,37 +164,37 @@ func (s *VehicleService) GetVerificationInfo(ctx context.Context, vehicleID uuid
 	}, nil
 }
 
-func (s *VehicleService) CreateModification(ctx context.Context, cognitoSub string, vehicleID uuid.UUID, in domain.CreateModificationInput) (*domain.VehicleModification, error) {
-	if err := s.ensureOwner(ctx, cognitoSub, vehicleID); err != nil {
+func (s *VehicleService) CreateModification(ctx context.Context, firebaseUID string, vehicleID uuid.UUID, in domain.CreateModificationInput) (*domain.VehicleModification, error) {
+	if err := s.ensureOwner(ctx, firebaseUID, vehicleID); err != nil {
 		return nil, err
 	}
 	return s.vehicles.CreateModification(ctx, vehicleID, in)
 }
 
-func (s *VehicleService) UpdateModification(ctx context.Context, cognitoSub string, modID uuid.UUID, in domain.UpdateModificationInput) (*domain.VehicleModification, error) {
+func (s *VehicleService) UpdateModification(ctx context.Context, firebaseUID string, modID uuid.UUID, in domain.UpdateModificationInput) (*domain.VehicleModification, error) {
 	m, err := s.vehicles.GetModification(ctx, modID)
 	if err != nil {
 		return nil, err
 	}
-	if err := s.ensureOwner(ctx, cognitoSub, m.VehicleID); err != nil {
+	if err := s.ensureOwner(ctx, firebaseUID, m.VehicleID); err != nil {
 		return nil, err
 	}
 	return s.vehicles.UpdateModification(ctx, modID, in)
 }
 
-func (s *VehicleService) DeleteModification(ctx context.Context, cognitoSub string, modID uuid.UUID) error {
+func (s *VehicleService) DeleteModification(ctx context.Context, firebaseUID string, modID uuid.UUID) error {
 	m, err := s.vehicles.GetModification(ctx, modID)
 	if err != nil {
 		return err
 	}
-	if err := s.ensureOwner(ctx, cognitoSub, m.VehicleID); err != nil {
+	if err := s.ensureOwner(ctx, firebaseUID, m.VehicleID); err != nil {
 		return err
 	}
 	return s.vehicles.DeleteModification(ctx, modID)
 }
 
-func (s *VehicleService) ensureOwner(ctx context.Context, cognitoSub string, vehicleID uuid.UUID) error {
-	user, err := s.resolveUser(ctx, cognitoSub)
+func (s *VehicleService) ensureOwner(ctx context.Context, firebaseUID string, vehicleID uuid.UUID) error {
+	user, err := s.resolveUser(ctx, firebaseUID)
 	if err != nil {
 		return err
 	}

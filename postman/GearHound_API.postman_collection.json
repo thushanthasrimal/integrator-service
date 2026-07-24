@@ -1,0 +1,2397 @@
+{
+  "info": {
+    "_postman_id": "dbf113eb-f891-4b01-8c0c-c531a28e7c56",
+    "name": "GearHound API dev",
+    "description": "GearHound backend + Firebase token helpers.\n\n1) Set collection vars firebaseEmail and firebasePassword\n2) Run folder Firebase Auth \u2192 Sign in with email and password\n3) Call v1 APIs (Bearer token uses firebaseIdToken)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{firebaseIdToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com"
+    },
+    {
+      "key": "firebaseApiKey",
+      "value": "AIzaSyA37pnBWOGDrK5gztImclwMwoS0x92FjP0"
+    },
+    {
+      "key": "firebaseEmail",
+      "value": "you@example.com"
+    },
+    {
+      "key": "firebasePassword",
+      "value": "YourPassword123!"
+    },
+    {
+      "key": "firebaseIdToken",
+      "value": ""
+    },
+    {
+      "key": "firebaseRefreshToken",
+      "value": ""
+    },
+    {
+      "key": "firebaseUid",
+      "value": ""
+    },
+    {
+      "key": "userId",
+      "value": "00000000-0000-0000-0000-000000000001"
+    },
+    {
+      "key": "vehicleId",
+      "value": "00000000-0000-0000-0000-000000000001"
+    },
+    {
+      "key": "listingId",
+      "value": "00000000-0000-0000-0000-000000000001"
+    },
+    {
+      "key": "centerId",
+      "value": "00000000-0000-0000-0000-000000000001"
+    },
+    {
+      "key": "verificationRequestId",
+      "value": "00000000-0000-0000-0000-000000000001"
+    },
+    {
+      "key": "commentId",
+      "value": "00000000-0000-0000-0000-000000000001"
+    },
+    {
+      "key": "modId",
+      "value": "00000000-0000-0000-0000-000000000001"
+    },
+    {
+      "key": "groupId",
+      "value": "00000000-0000-0000-0000-000000000001"
+    },
+    {
+      "key": "notificationId",
+      "value": "00000000-0000-0000-0000-000000000001"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Firebase Auth",
+      "item": [
+        {
+          "name": "Sign up with email and password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://identitytoolkit.googleapis.com/v1/accounts:signUp?key={{firebaseApiKey}}",
+              "protocol": "https",
+              "host": [
+                "identitytoolkit",
+                "googleapis",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "accounts:signUp"
+              ],
+              "query": [
+                {
+                  "key": "key",
+                  "value": "{{firebaseApiKey}}"
+                }
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{firebaseEmail}}\",\n  \"password\": \"{{firebasePassword}}\",\n  \"returnSecureToken\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const j = pm.response.json();",
+                  "  if (j.idToken) pm.collectionVariables.set('firebaseIdToken', j.idToken);",
+                  "  if (j.refreshToken) pm.collectionVariables.set('firebaseRefreshToken', j.refreshToken);",
+                  "  if (j.localId) pm.collectionVariables.set('firebaseUid', j.localId);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sign in with email and password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={{firebaseApiKey}}",
+              "protocol": "https",
+              "host": [
+                "identitytoolkit",
+                "googleapis",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "accounts:signInWithPassword"
+              ],
+              "query": [
+                {
+                  "key": "key",
+                  "value": "{{firebaseApiKey}}"
+                }
+              ]
+            },
+            "description": "Saves firebaseIdToken automatically.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{firebaseEmail}}\",\n  \"password\": \"{{firebasePassword}}\",\n  \"returnSecureToken\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const j = pm.response.json();",
+                  "  if (j.idToken) pm.collectionVariables.set('firebaseIdToken', j.idToken);",
+                  "  if (j.refreshToken) pm.collectionVariables.set('firebaseRefreshToken', j.refreshToken);",
+                  "  if (j.localId) pm.collectionVariables.set('firebaseUid', j.localId);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refresh ID token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": {
+              "raw": "https://securetoken.googleapis.com/v1/token?key={{firebaseApiKey}}",
+              "protocol": "https",
+              "host": [
+                "securetoken",
+                "googleapis",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "token"
+              ],
+              "query": [
+                {
+                  "key": "key",
+                  "value": "{{firebaseApiKey}}"
+                }
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "refresh_token",
+                  "type": "text"
+                },
+                {
+                  "key": "refresh_token",
+                  "value": "{{firebaseRefreshToken}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const j = pm.response.json();",
+                  "  if (j.id_token) pm.collectionVariables.set('firebaseIdToken', j.id_token);",
+                  "  if (j.refresh_token) pm.collectionVariables.set('firebaseRefreshToken', j.refresh_token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lookup account",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://identitytoolkit.googleapis.com/v1/accounts:lookup?key={{firebaseApiKey}}",
+              "protocol": "https",
+              "host": [
+                "identitytoolkit",
+                "googleapis",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "accounts:lookup"
+              ],
+              "query": [
+                {
+                  "key": "key",
+                  "value": "{{firebaseApiKey}}"
+                }
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idToken\": \"{{firebaseIdToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Send password reset email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key={{firebaseApiKey}}",
+              "protocol": "https",
+              "host": [
+                "identitytoolkit",
+                "googleapis",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "accounts:sendOobCode"
+              ],
+              "query": [
+                {
+                  "key": "key",
+                  "value": "{{firebaseApiKey}}"
+                }
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"requestType\": \"PASSWORD_RESET\",\n  \"email\": \"{{firebaseEmail}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Send email verification",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key={{firebaseApiKey}}",
+              "protocol": "https",
+              "host": [
+                "identitytoolkit",
+                "googleapis",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "accounts:sendOobCode"
+              ],
+              "query": [
+                {
+                  "key": "key",
+                  "value": "{{firebaseApiKey}}"
+                }
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"requestType\": \"VERIFY_EMAIL\",\n  \"idToken\": \"{{firebaseIdToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 Health",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/health",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 Auth and Users",
+      "item": [
+        {
+          "name": "Sync profile",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/auth/sync-profile",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "auth",
+                "sync-profile"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Thush\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get me",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/users/me",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "users",
+                "me"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Update me",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/users/me",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "users",
+                "me"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Thush Updated\",\n  \"phone\": \"+94771234567\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get user by id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/users/{{userId}}",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "users",
+                "{{userId}}"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Follow user",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/users/{{userId}}/follow",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "users",
+                "{{userId}}",
+                "follow"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unfollow user",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/users/{{userId}}/follow",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "users",
+                "{{userId}}",
+                "follow"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 Vehicles",
+      "item": [
+        {
+          "name": "Create vehicle",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/vehicles",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "vehicles"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"brand\": \"Honda\",\n  \"model\": \"Civic\",\n  \"year\": 2018,\n  \"chassis_no\": \"CHS-001\",\n  \"engine_no\": \"ENG-001\",\n  \"mileage\": 45000,\n  \"description\": \"Well maintained\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List my vehicles",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/users/me/vehicles",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "users",
+                "me",
+                "vehicles"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Get vehicle",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/vehicles/{{vehicleId}}",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "vehicles",
+                "{{vehicleId}}"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Update vehicle",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/vehicles/{{vehicleId}}",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "vehicles",
+                "{{vehicleId}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mileage\": 46000,\n  \"description\": \"Updated\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete vehicle",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/vehicles/{{vehicleId}}",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "vehicles",
+                "{{vehicleId}}"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Get vehicle verification",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/vehicles/{{vehicleId}}/verification",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "vehicles",
+                "{{vehicleId}}",
+                "verification"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Follow vehicle",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/vehicles/{{vehicleId}}/follow",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "vehicles",
+                "{{vehicleId}}",
+                "follow"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unfollow vehicle",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/vehicles/{{vehicleId}}/follow",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "vehicles",
+                "{{vehicleId}}",
+                "follow"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Presign media",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/vehicles/{{vehicleId}}/media/presign",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "vehicles",
+                "{{vehicleId}}",
+                "media",
+                "presign"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"filename\": \"photo.jpg\",\n  \"content_type\": \"image/jpeg\",\n  \"media_type\": \"image\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Confirm media",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/vehicles/{{vehicleId}}/media/confirm",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "vehicles",
+                "{{vehicleId}}",
+                "media",
+                "confirm"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"s3_key\": \"media/example.jpg\",\n  \"media_type\": \"image\",\n  \"sort_order\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Presign document",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/vehicles/{{vehicleId}}/documents/presign",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "vehicles",
+                "{{vehicleId}}",
+                "documents",
+                "presign"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"filename\": \"rc.pdf\",\n  \"content_type\": \"application/pdf\",\n  \"doc_type\": \"registration\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Confirm document",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/vehicles/{{vehicleId}}/documents/confirm",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "vehicles",
+                "{{vehicleId}}",
+                "documents",
+                "confirm"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"s3_key\": \"docs/rc.pdf\",\n  \"doc_type\": \"registration\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create modification",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/vehicles/{{vehicleId}}/modifications",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "vehicles",
+                "{{vehicleId}}",
+                "modifications"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Sports exhaust\",\n  \"description\": \"Aftermarket\",\n  \"installed_at\": \"2024-01-15\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update modification",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/vehicles/{{vehicleId}}/modifications/{{modId}}",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "vehicles",
+                "{{vehicleId}}",
+                "modifications",
+                "{{modId}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Sports exhaust updated\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete modification",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/vehicles/{{vehicleId}}/modifications/{{modId}}",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "vehicles",
+                "{{vehicleId}}",
+                "modifications",
+                "{{modId}}"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05 Marketplace",
+      "item": [
+        {
+          "name": "Create listing",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/marketplace/listings",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "marketplace",
+                "listings"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehicle_id\": \"{{vehicleId}}\",\n  \"price\": \"2500000\",\n  \"currency\": \"LKR\",\n  \"auction_enabled\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update listing",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/marketplace/listings/{{listingId}}",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "marketplace",
+                "listings",
+                "{{listingId}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": \"2400000\",\n  \"currency\": \"LKR\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Publish listing",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/marketplace/listings/{{listingId}}/publish",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "marketplace",
+                "listings",
+                "{{listingId}}",
+                "publish"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get listing",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/marketplace/listings/{{listingId}}",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "marketplace",
+                "listings",
+                "{{listingId}}"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Search listings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/marketplace/listings?limit=20",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "marketplace",
+                "listings"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Save listing",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/marketplace/listings/{{listingId}}/save",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "marketplace",
+                "listings",
+                "{{listingId}}",
+                "save"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Place bid",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/marketplace/listings/{{listingId}}/bids",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "marketplace",
+                "listings",
+                "{{listingId}}",
+                "bids"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": \"100000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List bids",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/marketplace/listings/{{listingId}}/bids",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "marketplace",
+                "listings",
+                "{{listingId}}",
+                "bids"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "06 Payments",
+      "item": [
+        {
+          "name": "Create verification payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/payments/create-verification",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "payments",
+                "create-verification"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"verification_request_id\": \"{{verificationRequestId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create listing payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/payments/create-listing",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "payments",
+                "create-listing"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"listing_id\": \"{{listingId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PayHere webhook public",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/payments/webhook/payhere",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "payments",
+                "webhook",
+                "payhere"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"merchant_id\": \"example\",\n  \"order_id\": \"order-1\",\n  \"payment_id\": \"pay-1\",\n  \"status_code\": \"2\",\n  \"md5sig\": \"dummy\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "07 Inspection and Verification",
+      "item": [
+        {
+          "name": "Nearby inspection centers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/inspection-centers/nearby?lat=6.9271&lng=79.8612&radius=25&limit=20",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "inspection-centers",
+                "nearby"
+              ],
+              "query": [
+                {
+                  "key": "lat",
+                  "value": "6.9271"
+                },
+                {
+                  "key": "lng",
+                  "value": "79.8612"
+                },
+                {
+                  "key": "radius",
+                  "value": "25"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Get inspection center",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/inspection-centers/{{centerId}}",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "inspection-centers",
+                "{{centerId}}"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Create verification request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/verification-requests",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "verification-requests"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehicle_id\": \"{{vehicleId}}\",\n  \"inspection_center_id\": \"{{centerId}}\",\n  \"inspection_date\": \"2026-08-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List verification requests",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/verification-requests",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "verification-requests"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Get verification request",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/verification-requests/{{verificationRequestId}}",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "verification-requests",
+                "{{verificationRequestId}}"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Presign verification document",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/verification-requests/{{verificationRequestId}}/documents/presign",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "verification-requests",
+                "{{verificationRequestId}}",
+                "documents",
+                "presign"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"filename\": \"report.pdf\",\n  \"content_type\": \"application/pdf\",\n  \"doc_type\": \"report\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Confirm verification document",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/verification-requests/{{verificationRequestId}}/documents/confirm",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "verification-requests",
+                "{{verificationRequestId}}",
+                "documents",
+                "confirm"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"s3_key\": \"verification/report.pdf\",\n  \"doc_type\": \"report\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "08 Social",
+      "item": [
+        {
+          "name": "Create comment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/vehicles/{{vehicleId}}/comments",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "vehicles",
+                "{{vehicleId}}",
+                "comments"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"Nice ride!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List comments",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/vehicles/{{vehicleId}}/comments?limit=20",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "vehicles",
+                "{{vehicleId}}",
+                "comments"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Delete comment",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/vehicles/{{vehicleId}}/comments/{{commentId}}",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "vehicles",
+                "{{vehicleId}}",
+                "comments",
+                "{{commentId}}"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Like vehicle",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/vehicles/{{vehicleId}}/likes",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "vehicles",
+                "{{vehicleId}}",
+                "likes"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unlike vehicle",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/vehicles/{{vehicleId}}/likes",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "vehicles",
+                "{{vehicleId}}",
+                "likes"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Create group",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/groups",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "groups"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Civic Club\",\n  \"description\": \"Owners\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get group",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/groups/{{groupId}}",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "groups",
+                "{{groupId}}"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Update group",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/groups/{{groupId}}",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "groups",
+                "{{groupId}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Civic Club LK\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete group",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/groups/{{groupId}}",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "groups",
+                "{{groupId}}"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Join group",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/groups/{{groupId}}/join",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "groups",
+                "{{groupId}}",
+                "join"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List notifications",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/notifications?limit=20",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "notifications"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Mark notification read",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/notifications/{{notificationId}}/read",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "notifications",
+                "{{notificationId}}",
+                "read"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register device",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/devices/register",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "devices",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fcm_token\": \"sample-fcm-token\",\n  \"platform\": \"android\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "09 Admin",
+      "item": [
+        {
+          "name": "Approve verification",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/admin/verification-requests/{{verificationRequestId}}/approve",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "verification-requests",
+                "{{verificationRequestId}}",
+                "approve"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Reject verification",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/admin/verification-requests/{{verificationRequestId}}/reject",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "verification-requests",
+                "{{verificationRequestId}}",
+                "reject"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"admin_notes\": \"Documents incomplete\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create inspection center",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com/v1/admin/inspection-centers",
+              "protocol": "https",
+              "host": [
+                "0i1fl491og",
+                "execute-api",
+                "ap-southeast-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "inspection-centers"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"New Partner Garage\",\n  \"location\": \"Kandy, Sri Lanka\",\n  \"latitude\": 7.2906,\n  \"longitude\": 80.6337,\n  \"rating\": 4.5,\n  \"verified_partner\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

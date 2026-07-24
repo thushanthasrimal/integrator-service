@@ -35,8 +35,8 @@ func NewVerificationService(
 	}
 }
 
-func (s *VerificationService) resolveUser(ctx context.Context, cognitoSub string) (*domain.User, error) {
-	user, err := s.users.GetByCognitoSub(ctx, cognitoSub)
+func (s *VerificationService) resolveUser(ctx context.Context, firebaseUID string) (*domain.User, error) {
+	user, err := s.users.GetByFirebaseUID(ctx, firebaseUID)
 	if err != nil {
 		if isNotFound(err) {
 			return nil, apperrors.Unauthorized("user profile not synced")
@@ -57,8 +57,8 @@ func (s *VerificationService) GetCenter(ctx context.Context, id uuid.UUID) (*dom
 	return s.verification.GetCenter(ctx, id)
 }
 
-func (s *VerificationService) CreateRequest(ctx context.Context, cognitoSub string, in domain.CreateVerificationRequestInput) (*domain.VerificationRequest, error) {
-	user, err := s.resolveUser(ctx, cognitoSub)
+func (s *VerificationService) CreateRequest(ctx context.Context, firebaseUID string, in domain.CreateVerificationRequestInput) (*domain.VerificationRequest, error) {
+	user, err := s.resolveUser(ctx, firebaseUID)
 	if err != nil {
 		return nil, err
 	}
@@ -72,16 +72,16 @@ func (s *VerificationService) CreateRequest(ctx context.Context, cognitoSub stri
 	return s.verification.CreateRequest(ctx, user.ID, in)
 }
 
-func (s *VerificationService) ListRequests(ctx context.Context, cognitoSub string) ([]domain.VerificationRequest, error) {
-	user, err := s.resolveUser(ctx, cognitoSub)
+func (s *VerificationService) ListRequests(ctx context.Context, firebaseUID string) ([]domain.VerificationRequest, error) {
+	user, err := s.resolveUser(ctx, firebaseUID)
 	if err != nil {
 		return nil, err
 	}
 	return s.verification.ListByUser(ctx, user.ID)
 }
 
-func (s *VerificationService) GetRequest(ctx context.Context, cognitoSub string, id uuid.UUID) (*domain.VerificationRequest, error) {
-	user, err := s.resolveUser(ctx, cognitoSub)
+func (s *VerificationService) GetRequest(ctx context.Context, firebaseUID string, id uuid.UUID) (*domain.VerificationRequest, error) {
+	user, err := s.resolveUser(ctx, firebaseUID)
 	if err != nil {
 		return nil, err
 	}
@@ -95,8 +95,8 @@ func (s *VerificationService) GetRequest(ctx context.Context, cognitoSub string,
 	return vr, nil
 }
 
-func (s *VerificationService) PresignDocument(ctx context.Context, cognitoSub string, requestID uuid.UUID, in domain.PresignUploadInput) (*domain.PresignUploadResponse, error) {
-	vr, err := s.GetRequest(ctx, cognitoSub, requestID)
+func (s *VerificationService) PresignDocument(ctx context.Context, firebaseUID string, requestID uuid.UUID, in domain.PresignUploadInput) (*domain.PresignUploadResponse, error) {
+	vr, err := s.GetRequest(ctx, firebaseUID, requestID)
 	if err != nil {
 		return nil, err
 	}
@@ -109,8 +109,8 @@ func (s *VerificationService) PresignDocument(ctx context.Context, cognitoSub st
 	return &domain.PresignUploadResponse{UploadURL: url, S3Key: key, ExpiresIn: exp}, nil
 }
 
-func (s *VerificationService) ConfirmDocument(ctx context.Context, cognitoSub string, requestID uuid.UUID, in domain.ConfirmUploadInput) (*domain.VerificationRequest, error) {
-	vr, err := s.GetRequest(ctx, cognitoSub, requestID)
+func (s *VerificationService) ConfirmDocument(ctx context.Context, firebaseUID string, requestID uuid.UUID, in domain.ConfirmUploadInput) (*domain.VerificationRequest, error) {
+	vr, err := s.GetRequest(ctx, firebaseUID, requestID)
 	if err != nil {
 		return nil, err
 	}

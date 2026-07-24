@@ -9,7 +9,6 @@ import (
 	"github.com/noventra/gearhound/services/api/internal/config"
 	"github.com/noventra/gearhound/services/api/internal/handler"
 	"github.com/noventra/gearhound/services/api/internal/middleware"
-	"github.com/noventra/gearhound/services/api/internal/payment"
 	"github.com/noventra/gearhound/services/api/internal/repository"
 	"github.com/noventra/gearhound/services/api/internal/repository/postgres"
 	"github.com/noventra/gearhound/services/api/internal/service"
@@ -69,7 +68,7 @@ func New(ctx context.Context, cfg *config.Config) (*Application, error) {
 		Admin:        handler.NewAdminHandler(verificationSvc),
 		Follow:       handler.NewFollowHandler(followSvc),
 		Social:       handler.NewSocialHandler(socialSvc),
-		Payment:      payment.NewHandler(paymentSvc),
+		Payment:      handler.NewPaymentHandler(paymentSvc),
 		Webhook:      webhook.NewPayHereHandler(paymentSvc),
 	}
 

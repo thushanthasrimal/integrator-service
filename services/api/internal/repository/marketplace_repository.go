@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"strings"
-	"time"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -241,6 +240,73 @@ func (r *MarketplaceRepository) ListBids(ctx context.Context, listingID uuid.UUI
 			return nil, err
 		}
 		out = append(out, b)
+	}
+	return out, rows.Err()
+}
+
+func (r *MarketplaceRepository) CreateInquiry(ctx context.Context, listingID, buyerID, sellerID uuid.UUID, message string) (*domain.ListingInquiry, error) {
+	if err := requireDB(r.db); err != nil {
+		return nil, err
+	}
+	var inq domain.ListingInquiry
+	err := r.db.Pool.QueryRow(ctx, `
+		INSERT INTO listing_inquiries (listing_id, buyer_id, seller_id, message)
+		VALUES ($1, $2, $3, $4)
+		RETURNING id, listing_id, buyer_id, seller_id, message, created_at`,
+		listingID, buyerID, sellerID, message,
+	).Scan(&inq.ID, &inq.ListingID, &inq.BuyerID, &inq.SellerID, &inq.Message, &inq.CreatedAt)
+	if err != nil {
+		return nil, fmt.Errorf("create inquiry: %w", err)
+	}
+	return &inq, nil
+}
+
+func (r *MarketplaceRepository) ListInquiriesForListing(ctx context.Context, listingID uuid.UUID) ([]domain.ListingInquiry, error) {
+	if err := requireDB(r.db); err != nil {
+		return nil, err
+	}
+	rows, err := r.db.Pool.Query(ctx, `
+		SELECT id, listing_id, buyer_id, seller_id, message, created_at
+		FROM listing_inquiries WHERE listing_id=$1 ORDER BY created_at DESC`, listingID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	return scanInquiries(rows)
+}
+
+func (r *MarketplaceRepository) ListInquiriesForUser(ctx context.Context, userID uuid.UUID, role string) ([]domain.ListingInquiry, error) {
+	if err := requireDB(r.db); err != nil {
+		return nil, err
+	}
+	var q string
+	switch role {
+	case "sent":
+		q = `SELECT id, listing_id, buyer_id, seller_id, message, created_at
+			FROM listing_inquiries WHERE buyer_id=$1 ORDER BY created_at DESC`
+	case "received":
+		q = `SELECT id, listing_id, buyer_id, seller_id, message, created_at
+			FROM listing_inquiries WHERE seller_id=$1 ORDER BY created_at DESC`
+	default:
+		q = `SELECT id, listing_id, buyer_id, seller_id, message, created_at
+			FROM listing_inquiries WHERE buyer_id=$1 OR seller_id=$1 ORDER BY created_at DESC`
+	}
+	rows, err := r.db.Pool.Query(ctx, q, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	return scanInquiries(rows)
+}
+
+func scanInquiries(rows pgx.Rows) ([]domain.ListingInquiry, error) {
+	var out []domain.ListingInquiry
+	for rows.Next() {
+		var inq domain.ListingInquiry
+		if err := rows.Scan(&inq.ID, &inq.ListingID, &inq.BuyerID, &inq.SellerID, &inq.Message, &inq.CreatedAt); err != nil {
+			return nil, err
+		}
+		out = append(out, inq)
 	}
 	return out, rows.Err()
 }

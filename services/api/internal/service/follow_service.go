@@ -20,8 +20,8 @@ func NewFollowService(follows *repository.FollowRepository, users *repository.Us
 	return &FollowService{follows: follows, users: users, vehicles: vehicles}
 }
 
-func (s *FollowService) FollowUser(ctx context.Context, cognitoSub string, targetUserID uuid.UUID) error {
-	user, err := s.users.GetByCognitoSub(ctx, cognitoSub)
+func (s *FollowService) FollowUser(ctx context.Context, firebaseUID string, targetUserID uuid.UUID) error {
+	user, err := s.users.GetByFirebaseUID(ctx, firebaseUID)
 	if err != nil {
 		return err
 	}
@@ -34,16 +34,16 @@ func (s *FollowService) FollowUser(ctx context.Context, cognitoSub string, targe
 	return s.follows.Follow(ctx, user.ID, domain.FollowableTypeUser, targetUserID)
 }
 
-func (s *FollowService) UnfollowUser(ctx context.Context, cognitoSub string, targetUserID uuid.UUID) error {
-	user, err := s.users.GetByCognitoSub(ctx, cognitoSub)
+func (s *FollowService) UnfollowUser(ctx context.Context, firebaseUID string, targetUserID uuid.UUID) error {
+	user, err := s.users.GetByFirebaseUID(ctx, firebaseUID)
 	if err != nil {
 		return err
 	}
 	return s.follows.Unfollow(ctx, user.ID, domain.FollowableTypeUser, targetUserID)
 }
 
-func (s *FollowService) FollowVehicle(ctx context.Context, cognitoSub string, vehicleID uuid.UUID) error {
-	user, err := s.users.GetByCognitoSub(ctx, cognitoSub)
+func (s *FollowService) FollowVehicle(ctx context.Context, firebaseUID string, vehicleID uuid.UUID) error {
+	user, err := s.users.GetByFirebaseUID(ctx, firebaseUID)
 	if err != nil {
 		return err
 	}
@@ -53,8 +53,8 @@ func (s *FollowService) FollowVehicle(ctx context.Context, cognitoSub string, ve
 	return s.follows.Follow(ctx, user.ID, domain.FollowableTypeVehicle, vehicleID)
 }
 
-func (s *FollowService) UnfollowVehicle(ctx context.Context, cognitoSub string, vehicleID uuid.UUID) error {
-	user, err := s.users.GetByCognitoSub(ctx, cognitoSub)
+func (s *FollowService) UnfollowVehicle(ctx context.Context, firebaseUID string, vehicleID uuid.UUID) error {
+	user, err := s.users.GetByFirebaseUID(ctx, firebaseUID)
 	if err != nil {
 		return err
 	}

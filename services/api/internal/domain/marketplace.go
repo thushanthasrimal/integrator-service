@@ -75,3 +75,18 @@ type Bid struct {
 type PlaceBidInput struct {
 	Amount decimal.Decimal `json:"amount"`
 }
+
+// ListingInquiry is a buyer message to a listing seller.
+type ListingInquiry struct {
+	ID        uuid.UUID `json:"id"`
+	ListingID uuid.UUID `json:"listing_id"`
+	BuyerID   uuid.UUID `json:"buyer_id"`
+	SellerID  uuid.UUID `json:"seller_id"`
+	Message   string    `json:"message"`
+	CreatedAt time.Time `json:"created_at"`
+}
+
+// CreateListingInquiryInput is the buyer contact-seller payload.
+type CreateListingInquiryInput struct {
+	Message string `json:"message"`
+}

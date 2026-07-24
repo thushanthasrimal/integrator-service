@@ -8,7 +8,6 @@ import (
 	"github.com/noventra/gearhound/services/api/internal/config"
 	"github.com/noventra/gearhound/services/api/internal/handler"
 	"github.com/noventra/gearhound/services/api/internal/middleware"
-	"github.com/noventra/gearhound/services/api/internal/payment"
 	"github.com/noventra/gearhound/services/api/internal/repository"
 	"github.com/noventra/gearhound/services/api/internal/webhook"
 )
@@ -23,7 +22,7 @@ type Handlers struct {
 	Admin        *handler.AdminHandler
 	Follow       *handler.FollowHandler
 	Social       *handler.SocialHandler
-	Payment      *payment.Handler
+	Payment      *handler.PaymentHandler
 	Webhook      *webhook.PayHereHandler
 }
 
@@ -48,7 +47,7 @@ func NewFiberApp(cfg *config.Config, auth *middleware.AuthMiddleware, users *rep
 
 	v1 := app.Group("/v1")
 
-	// Public webhook (PayHere — no Cognito)
+	// Public webhook (PayHere — no Firebase auth)
 	v1.Post("/payments/webhook/payhere", h.Webhook.Notify)
 
 	authGroup := v1.Group("", auth.Protect())
@@ -57,6 +56,7 @@ func NewFiberApp(cfg *config.Config, auth *middleware.AuthMiddleware, users *rep
 	// Auth & users
 	authGroup.Get("/users/me", h.User.GetMe)
 	authGroup.Put("/users/me", h.User.UpdateMe)
+	authGroup.Get("/users/me/inquiries", h.Marketplace.ListMyInquiries)
 	authGroup.Post("/auth/sync-profile", h.User.SyncProfile)
 	authGroup.Get("/users/:id", h.User.GetByID)
 	authGroup.Post("/users/:id/follow", h.Follow.FollowUser)
@@ -88,10 +88,13 @@ func NewFiberApp(cfg *config.Config, auth *middleware.AuthMiddleware, users *rep
 	authGroup.Post("/marketplace/listings/:id/save", h.Marketplace.Save)
 	authGroup.Post("/marketplace/listings/:id/bids", h.Marketplace.PlaceBid)
 	authGroup.Get("/marketplace/listings/:id/bids", h.Marketplace.ListBids)
+	authGroup.Post("/marketplace/listings/:id/inquiries", h.Marketplace.CreateInquiry)
+	authGroup.Get("/marketplace/listings/:id/inquiries", h.Marketplace.ListListingInquiries)
 
 	// Payments
 	authGroup.Post("/payments/create-verification", h.Payment.CreateVerification)
 	authGroup.Post("/payments/create-listing", h.Payment.CreateListing)
+	authGroup.Post("/payments/mock-complete-listing", h.Payment.MockCompleteListing)
 
 	// Inspection & verification
 	authGroup.Get("/inspection-centers/nearby", h.Verification.ListNearbyCenters)

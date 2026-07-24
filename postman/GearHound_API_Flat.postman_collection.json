@@ -1,0 +1,1394 @@
+{
+  "info": {
+    "_postman_id": "a48c96f9-7d92-477b-b7a0-e35e40bb5b89",
+    "name": "GearHound API (dev) - Flat",
+    "description": "GearHound backend + Firebase token helpers.\n\n1) Set firebaseEmail / firebasePassword\n2) Run Firebase Auth \u2192 Sign in with email/password\n3) Call /v1 APIs (Bearer {{firebaseIdToken}})",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{firebaseIdToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://0i1fl491og.execute-api.ap-southeast-1.amazonaws.com"
+    },
+    {
+      "key": "firebaseApiKey",
+      "value": "AIzaSyA37pnBWOGDrK5gztImclwMwoS0x92FjP0"
+    },
+    {
+      "key": "firebaseEmail",
+      "value": "you@example.com"
+    },
+    {
+      "key": "firebasePassword",
+      "value": "YourPassword123!"
+    },
+    {
+      "key": "firebaseIdToken",
+      "value": ""
+    },
+    {
+      "key": "firebaseRefreshToken",
+      "value": ""
+    },
+    {
+      "key": "firebaseUid",
+      "value": ""
+    },
+    {
+      "key": "userId",
+      "value": "00000000-0000-0000-0000-000000000001"
+    },
+    {
+      "key": "vehicleId",
+      "value": "00000000-0000-0000-0000-000000000001"
+    },
+    {
+      "key": "listingId",
+      "value": "00000000-0000-0000-0000-000000000001"
+    },
+    {
+      "key": "centerId",
+      "value": "00000000-0000-0000-0000-000000000001"
+    },
+    {
+      "key": "verificationRequestId",
+      "value": "00000000-0000-0000-0000-000000000001"
+    },
+    {
+      "key": "commentId",
+      "value": "00000000-0000-0000-0000-000000000001"
+    },
+    {
+      "key": "modId",
+      "value": "00000000-0000-0000-0000-000000000001"
+    },
+    {
+      "key": "groupId",
+      "value": "00000000-0000-0000-0000-000000000001"
+    },
+    {
+      "key": "notificationId",
+      "value": "00000000-0000-0000-0000-000000000001"
+    }
+  ],
+  "item": [
+    {
+      "name": "00. Firebase Auth (token generation) / Sign up with email/password",
+      "id": "a57c957c-3fdd-4c50-9741-fca0c8745235",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "https://identitytoolkit.googleapis.com/v1/accounts:signUp?key={{firebaseApiKey}}",
+        "description": "Creates Firebase user; saves idToken.",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{firebaseEmail}}\",\n  \"password\": \"{{firebasePassword}}\",\n  \"returnSecureToken\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "  const json = pm.response.json();",
+              "  if (json.idToken) pm.collectionVariables.set('firebaseIdToken', json.idToken);",
+              "  if (json.refreshToken) pm.collectionVariables.set('firebaseRefreshToken', json.refreshToken);",
+              "  if (json.localId) pm.collectionVariables.set('firebaseUid', json.localId);",
+              "  console.log('Saved firebaseIdToken');",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "00. Firebase Auth (token generation) / Sign in with email/password",
+      "id": "6caf9c19-639b-40e1-87dd-e8e68c0b5c4c",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={{firebaseApiKey}}",
+        "description": "Saves idToken to collection variable firebaseIdToken.",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{firebaseEmail}}\",\n  \"password\": \"{{firebasePassword}}\",\n  \"returnSecureToken\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "  const json = pm.response.json();",
+              "  if (json.idToken) pm.collectionVariables.set('firebaseIdToken', json.idToken);",
+              "  if (json.refreshToken) pm.collectionVariables.set('firebaseRefreshToken', json.refreshToken);",
+              "  if (json.localId) pm.collectionVariables.set('firebaseUid', json.localId);",
+              "  console.log('Saved firebaseIdToken');",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "00. Firebase Auth (token generation) / Refresh ID token",
+      "id": "4d1eef28-e3a4-4f66-bf01-bea07724c689",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "url": "https://securetoken.googleapis.com/v1/token?key={{firebaseApiKey}}",
+        "description": "",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "grant_type",
+              "value": "refresh_token",
+              "type": "text"
+            },
+            {
+              "key": "refresh_token",
+              "value": "{{firebaseRefreshToken}}",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "  const json = pm.response.json();",
+              "  if (json.id_token) pm.collectionVariables.set('firebaseIdToken', json.id_token);",
+              "  if (json.refresh_token) pm.collectionVariables.set('firebaseRefreshToken', json.refresh_token);",
+              "  console.log('Refreshed firebaseIdToken');",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "00. Firebase Auth (token generation) / Lookup account",
+      "id": "c8047787-2e72-4c30-b910-2c6f69dfbf0b",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "https://identitytoolkit.googleapis.com/v1/accounts:lookup?key={{firebaseApiKey}}",
+        "description": "",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"idToken\": \"{{firebaseIdToken}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "00. Firebase Auth (token generation) / Send password reset email",
+      "id": "26885e61-dd0f-4636-bd7a-87bbd2f230cc",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key={{firebaseApiKey}}",
+        "description": "",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"requestType\": \"PASSWORD_RESET\",\n  \"email\": \"{{firebaseEmail}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "00. Firebase Auth (token generation) / Send email verification",
+      "id": "9b9e53c8-0eee-4042-af17-b77ac0633a62",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key={{firebaseApiKey}}",
+        "description": "",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"requestType\": \"VERIFY_EMAIL\",\n  \"idToken\": \"{{firebaseIdToken}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "01. Health / GET Health",
+      "id": "13e4c603-8f2e-4150-9aee-dc5b6806a4f3",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/health",
+        "description": "",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "02. Auth & Users / Sync profile",
+      "id": "80d9cf1b-920b-4d9b-85ea-34a358e0445a",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/v1/auth/sync-profile",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Thush\",\n  \"avatar_url\": null\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "02. Auth & Users / Get me",
+      "id": "198120c3-7fe6-4f01-b230-7690e8ed4419",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/v1/users/me",
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "02. Auth & Users / Update me",
+      "id": "069c667b-4a03-41c6-810d-7aa6aedd9aec",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/v1/users/me",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Thush Updated\",\n  \"phone\": \"+94771234567\",\n  \"avatar_url\": \"https://example.com/avatar.jpg\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "02. Auth & Users / Get user by id",
+      "id": "4123f75b-1b32-4cf5-97e6-b658dbca4489",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/v1/users/{{userId}}",
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "02. Auth & Users / Follow user",
+      "id": "700355e5-da04-461e-98fb-6b522e7e6e62",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/v1/users/{{userId}}/follow",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "02. Auth & Users / Unfollow user",
+      "id": "5ddc6cb3-0b83-46f2-b7e6-69b3dd0438dd",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/v1/users/{{userId}}/follow",
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "03. Vehicles / Create vehicle",
+      "id": "e315853a-4588-4c50-88fb-0fa7e086e057",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/v1/vehicles",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"brand\": \"Honda\",\n  \"model\": \"Civic\",\n  \"year\": 2018,\n  \"chassis_no\": \"CHS-001\",\n  \"engine_no\": \"ENG-001\",\n  \"mileage\": 45000,\n  \"description\": \"Well maintained\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "03. Vehicles / List my vehicles",
+      "id": "f34df812-1bc8-4339-a4dd-28e531a626e6",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/v1/users/me/vehicles",
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "03. Vehicles / Get vehicle",
+      "id": "c4e5087a-9a06-4a45-bc9b-38b8cd16c642",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/v1/vehicles/{{vehicleId}}",
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "03. Vehicles / Update vehicle",
+      "id": "56cc3cc9-eb21-4313-bf3c-bdb9672f8a10",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/v1/vehicles/{{vehicleId}}",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"brand\": \"Honda\",\n  \"model\": \"Civic\",\n  \"year\": 2018,\n  \"mileage\": 46000,\n  \"description\": \"Updated\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "03. Vehicles / Delete vehicle",
+      "id": "51b93e2b-93d9-48f3-b76d-b4e077c0bc57",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/v1/vehicles/{{vehicleId}}",
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "03. Vehicles / Get vehicle verification",
+      "id": "17a4ac1a-98e6-4452-b6d8-4925972e070f",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/v1/vehicles/{{vehicleId}}/verification",
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "03. Vehicles / Follow vehicle",
+      "id": "8ae56af0-077f-485b-bdca-2f07ae55c53a",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/v1/vehicles/{{vehicleId}}/follow",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "03. Vehicles / Unfollow vehicle",
+      "id": "655f9ace-9381-42e6-93d5-cd03e3f924a7",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/v1/vehicles/{{vehicleId}}/follow",
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "03. Vehicles / Presign media",
+      "id": "e1e3c73a-fa2e-4b5e-aeef-48e08c7a6931",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/v1/vehicles/{{vehicleId}}/media/presign",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"filename\": \"photo.jpg\",\n  \"content_type\": \"image/jpeg\",\n  \"media_type\": \"image\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "03. Vehicles / Confirm media",
+      "id": "44851385-bab0-4a83-b7e3-3b9a46912886",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/v1/vehicles/{{vehicleId}}/media/confirm",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"s3_key\": \"media/example.jpg\",\n  \"media_type\": \"image\",\n  \"sort_order\": 0\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "03. Vehicles / Presign document",
+      "id": "d25243c5-769b-410c-9960-ab84365004b9",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/v1/vehicles/{{vehicleId}}/documents/presign",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"filename\": \"rc.pdf\",\n  \"content_type\": \"application/pdf\",\n  \"doc_type\": \"registration\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "03. Vehicles / Confirm document",
+      "id": "fb00d57c-dc1c-4ae9-afe9-5402244db9b0",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/v1/vehicles/{{vehicleId}}/documents/confirm",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"s3_key\": \"docs/rc.pdf\",\n  \"doc_type\": \"registration\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "03. Vehicles / Create modification",
+      "id": "aac2fecc-5ff5-49d7-a9f7-e260f4177a5f",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/v1/vehicles/{{vehicleId}}/modifications",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Sports exhaust\",\n  \"description\": \"Aftermarket\",\n  \"installed_at\": \"2024-01-15\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "03. Vehicles / Update modification",
+      "id": "80d80dfa-93e8-4b45-8b5a-db172f8736cc",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/v1/vehicles/{{vehicleId}}/modifications/{{modId}}",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Sports exhaust (updated)\",\n  \"description\": \"Updated\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "03. Vehicles / Delete modification",
+      "id": "186862d9-e405-4c45-8fcb-cfb321e3f30c",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/v1/vehicles/{{vehicleId}}/modifications/{{modId}}",
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "04. Marketplace / Create listing",
+      "id": "7a76e33f-66de-46e8-85e8-78fce8053f7d",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/v1/marketplace/listings",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"vehicle_id\": \"{{vehicleId}}\",\n  \"price\": \"2500000\",\n  \"currency\": \"LKR\",\n  \"auction_enabled\": false\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "04. Marketplace / Update listing",
+      "id": "11a1bd28-b347-42bd-96f9-a4631db40ba8",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/v1/marketplace/listings/{{listingId}}",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"price\": \"2400000\",\n  \"currency\": \"LKR\",\n  \"auction_enabled\": false\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "04. Marketplace / Publish listing",
+      "id": "9e837a2a-453e-45b1-ae3c-10820bc11522",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/v1/marketplace/listings/{{listingId}}/publish",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "04. Marketplace / Get listing",
+      "id": "1b8078e8-fb7f-472c-99a0-a557e6a88fb0",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/v1/marketplace/listings/{{listingId}}",
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "04. Marketplace / Search listings",
+      "id": "eb4e5cf9-3d5a-4297-9d5d-33734b0405df",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/v1/marketplace/listings?limit=20&verified_only=false",
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "04. Marketplace / Save listing",
+      "id": "9db6b636-c09b-4c86-a94c-d596746a59f8",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/v1/marketplace/listings/{{listingId}}/save",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "04. Marketplace / Place bid",
+      "id": "d1361b20-3017-4d88-9a5b-765b0245e3f9",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/v1/marketplace/listings/{{listingId}}/bids",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": \"100000\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "04. Marketplace / List bids",
+      "id": "b4b8b47e-1737-4812-a6d3-f16ee2bd72e2",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/v1/marketplace/listings/{{listingId}}/bids",
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "05. Payments / Create verification payment",
+      "id": "8e814cc9-5c15-4f8c-98ed-08d3aed3e826",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/v1/payments/create-verification",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"verification_request_id\": \"{{verificationRequestId}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "05. Payments / Create listing payment",
+      "id": "d05f5cf6-55a7-4087-aa06-28e195ab481b",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/v1/payments/create-listing",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"listing_id\": \"{{listingId}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "05. Payments / PayHere webhook (public)",
+      "id": "e16c57bc-63b1-4f2c-94bb-a74ad1c1ff1c",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/v1/payments/webhook/payhere",
+        "description": "",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"merchant_id\": \"example\",\n  \"order_id\": \"order-1\",\n  \"payment_id\": \"pay-1\",\n  \"status_code\": \"2\",\n  \"md5sig\": \"dummy\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "06. Inspection & Verification / Nearby inspection centers",
+      "id": "bc89876a-dd05-4db5-a67c-7e130c6a286a",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/v1/inspection-centers/nearby?lat=6.9271&lng=79.8612&radius=25&limit=20",
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "06. Inspection & Verification / Get inspection center",
+      "id": "a20a0ffe-1138-430e-aec7-c3cbc2c851ba",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/v1/inspection-centers/{{centerId}}",
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "06. Inspection & Verification / Create verification request",
+      "id": "4e5cdbf5-abcb-4467-bb73-3ab9a7254e59",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/v1/verification-requests",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"vehicle_id\": \"{{vehicleId}}\",\n  \"inspection_center_id\": \"{{centerId}}\",\n  \"inspection_date\": \"2026-08-01\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "06. Inspection & Verification / List verification requests",
+      "id": "5eb70013-57ba-4bcc-a3c4-636dfe83e516",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/v1/verification-requests",
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "06. Inspection & Verification / Get verification request",
+      "id": "569462d1-3fdb-45b4-b7ad-3a06bca3093a",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/v1/verification-requests/{{verificationRequestId}}",
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "06. Inspection & Verification / Presign verification document",
+      "id": "09a0d6d6-5c8b-4bde-b82d-3dd4519cf8c4",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/v1/verification-requests/{{verificationRequestId}}/documents/presign",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"filename\": \"report.pdf\",\n  \"content_type\": \"application/pdf\",\n  \"doc_type\": \"report\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "06. Inspection & Verification / Confirm verification document",
+      "id": "a4ed844b-8ab4-4690-8463-fc46b2ed890d",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/v1/verification-requests/{{verificationRequestId}}/documents/confirm",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"s3_key\": \"verification/report.pdf\",\n  \"doc_type\": \"report\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "07. Social / Create comment",
+      "id": "27e9a36a-852d-4958-9e9a-b5735c6767a4",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/v1/vehicles/{{vehicleId}}/comments",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"body\": \"Nice ride!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "07. Social / List comments",
+      "id": "3cbfa616-6e79-4df6-b971-de4f8f1fc5ae",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/v1/vehicles/{{vehicleId}}/comments?limit=20",
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "07. Social / Delete comment",
+      "id": "68ebf9d9-b813-45c8-b849-8e734c709021",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/v1/vehicles/{{vehicleId}}/comments/{{commentId}}",
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "07. Social / Like vehicle",
+      "id": "7bc53668-6113-4b6e-82f2-c727aed280e6",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/v1/vehicles/{{vehicleId}}/likes",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "07. Social / Unlike vehicle",
+      "id": "109c6bf6-f8ee-4a11-a6bd-fa77a6782b00",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/v1/vehicles/{{vehicleId}}/likes",
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "07. Social / Create group",
+      "id": "6c0a1c92-bbb4-425c-90d6-77e9113ae6f2",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/v1/groups",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Civic Club\",\n  \"description\": \"Honda Civic owners\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "07. Social / Get group",
+      "id": "bf6174f2-8ce2-45b4-a866-8cea12b2452d",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/v1/groups/{{groupId}}",
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "07. Social / Update group",
+      "id": "78755d85-0d4e-4f0f-966d-1d6c9d6aec84",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/v1/groups/{{groupId}}",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Civic Club LK\",\n  \"description\": \"Updated\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "07. Social / Delete group",
+      "id": "6e442aed-3938-41ec-adb8-784c41ded76f",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/v1/groups/{{groupId}}",
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "07. Social / Join group",
+      "id": "7bacccb9-a4f6-43fa-8d04-11ea3a54cc07",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/v1/groups/{{groupId}}/join",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "07. Social / List notifications",
+      "id": "3898a231-6ed1-4768-a0f5-02c2717a370f",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/v1/notifications?limit=20",
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "07. Social / Mark notification read",
+      "id": "310d3d79-3a1e-4a7a-8820-c908c4d0fe09",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/v1/notifications/{{notificationId}}/read",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "07. Social / Register device",
+      "id": "af98b890-0bd4-423a-a9f7-a7f9ad28b383",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/v1/devices/register",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fcm_token\": \"sample-fcm-token\",\n  \"platform\": \"android\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "08. Admin (requires role=admin) / Approve verification",
+      "id": "b1238142-fe58-4bdc-beab-5e4d53c4f6e8",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/v1/admin/verification-requests/{{verificationRequestId}}/approve",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "08. Admin (requires role=admin) / Reject verification",
+      "id": "9813d366-7302-4a76-b4e6-8a6db7550bb2",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/v1/admin/verification-requests/{{verificationRequestId}}/reject",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"admin_notes\": \"Documents incomplete\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "08. Admin (requires role=admin) / Create inspection center",
+      "id": "e31ef995-1827-4ed7-8c00-0000807004e0",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/v1/admin/inspection-centers",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"New Partner Garage\",\n  \"location\": \"Kandy, Sri Lanka\",\n  \"latitude\": 7.2906,\n  \"longitude\": 80.6337,\n  \"rating\": 4.5,\n  \"verified_partner\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    }
+  ]
+}

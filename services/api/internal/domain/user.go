@@ -14,10 +14,10 @@ const (
 	RoleAdmin = "admin"
 )
 
-// User is the application profile linked to Cognito.
+// User is the application profile linked to Firebase Auth.
 type User struct {
 	ID            uuid.UUID `json:"id"`
-	CognitoSub    string    `json:"-"`
+	FirebaseUID   string    `json:"-"`
 	Name          string    `json:"name"`
 	Email         string    `json:"email"`
 	Phone         *string   `json:"phone,omitempty"`
@@ -42,11 +42,11 @@ type UpdateProfileInput struct {
 	AvatarURL *string `json:"avatar_url"`
 }
 
-// AuthClaims holds validated JWT claims placed in request context.
+// AuthClaims holds validated Firebase ID token claims placed in request context.
 type AuthClaims struct {
 	Sub           string
 	Email         string
 	EmailVerified bool
 	Name          string
-	TokenUse      string
+	SignInProvider string
 }

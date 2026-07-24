@@ -21,7 +21,7 @@ func NewUserService(users *repository.UserRepository) *UserService {
 
 // GetMe returns the authenticated user's profile, upserting on first access.
 func (s *UserService) GetMe(ctx context.Context, claims domain.AuthClaims, authProvider string) (*domain.User, error) {
-	user, err := s.users.GetByCognitoSub(ctx, claims.Sub)
+	user, err := s.users.GetByFirebaseUID(ctx, claims.Sub)
 	if err == nil {
 		return user, nil
 	}

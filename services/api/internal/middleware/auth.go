@@ -22,13 +22,13 @@ const (
 	localsAuthProvider = "auth_provider"
 )
 
-// AuthMiddleware validates Cognito JWT access tokens.
+// AuthMiddleware validates Firebase ID tokens.
 type AuthMiddleware struct {
-	cfg        *config.Config
-	jwks       *keyfunc.JWKS
-	devBypass  bool
-	initOnce   sync.Once
-	initErr    error
+	cfg       *config.Config
+	jwks      *keyfunc.JWKS
+	devBypass bool
+	initOnce  sync.Once
+	initErr   error
 }
 
 // NewAuthMiddleware creates JWT validation middleware.
@@ -51,21 +51,21 @@ func (m *AuthMiddleware) ensureJWKS(ctx context.Context) error {
 			RefreshTimeout:    time.Second * 10,
 			RefreshUnknownKID: true,
 		}
-		m.jwks, m.initErr = keyfunc.Get(m.cfg.CognitoJWKSURL(), options)
+		m.jwks, m.initErr = keyfunc.Get(m.cfg.FirebaseJWKSURL(), options)
 	})
 	return m.initErr
 }
 
-// Protect requires a valid Bearer token.
+// Protect requires a valid Bearer Firebase ID token.
 func (m *AuthMiddleware) Protect() fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		if m.devBypass {
 			claims := domain.AuthClaims{
-				Sub:           "dev-local-user",
-				Email:         "dev@gearhound.local",
-				EmailVerified: true,
-				Name:          "Dev User",
-				TokenUse:      "access",
+				Sub:            "dev-local-user",
+				Email:          "dev@gearhound.local",
+				EmailVerified:  true,
+				Name:           "Dev User",
+				SignInProvider: "password",
 			}
 			c.Locals(localsClaims, claims)
 			c.Locals(localsAuthProvider, domain.AuthProviderEmail)
@@ -90,10 +90,6 @@ func (m *AuthMiddleware) Protect() fiber.Handler {
 			return response.Fail(c, apperrors.Unauthorized("invalid token"))
 		}
 
-		if claims.TokenUse != "" && claims.TokenUse != "access" {
-			return response.Fail(c, apperrors.Unauthorized("access token required"))
-		}
-
 		c.Locals(localsClaims, claims)
 		c.Locals(localsAuthProvider, inferAuthProvider(claims))
 		return c.Next()
@@ -116,16 +112,12 @@ func (m *AuthMiddleware) parseToken(tokenStr string) (domain.AuthClaims, error) 
 	}
 
 	issuer, _ := mapClaims["iss"].(string)
-	if issuer != m.cfg.CognitoIssuer() {
+	if issuer != m.cfg.FirebaseIssuer() {
 		return domain.AuthClaims{}, fmt.Errorf("invalid issuer")
 	}
 
-	if m.cfg.CognitoAppClientID != "" {
-		if clientID, _ := mapClaims["client_id"].(string); clientID != m.cfg.CognitoAppClientID {
-			if aud, _ := mapClaims["aud"].(string); aud != m.cfg.CognitoAppClientID {
-				return domain.AuthClaims{}, fmt.Errorf("invalid audience")
-			}
-		}
+	if aud, _ := mapClaims["aud"].(string); aud != m.cfg.FirebaseProjectID {
+		return domain.AuthClaims{}, fmt.Errorf("invalid audience")
 	}
 
 	sub, _ := mapClaims["sub"].(string)
@@ -135,20 +127,20 @@ func (m *AuthMiddleware) parseToken(tokenStr string) (domain.AuthClaims, error) 
 
 	email, _ := mapClaims["email"].(string)
 	name, _ := mapClaims["name"].(string)
-	if name == "" {
-		if username, _ := mapClaims["cognito:username"].(string); username != "" {
-			name = username
+	emailVerified, _ := mapClaims["email_verified"].(bool)
+	signInProvider := ""
+	if firebaseClaim, ok := mapClaims["firebase"].(map[string]interface{}); ok {
+		if p, ok := firebaseClaim["sign_in_provider"].(string); ok {
+			signInProvider = p
 		}
 	}
-	tokenUse, _ := mapClaims["token_use"].(string)
-	emailVerified, _ := mapClaims["email_verified"].(bool)
 
 	return domain.AuthClaims{
-		Sub:           sub,
-		Email:         email,
-		EmailVerified: emailVerified,
-		Name:          name,
-		TokenUse:      tokenUse,
+		Sub:            sub,
+		Email:          email,
+		EmailVerified:  emailVerified,
+		Name:           name,
+		SignInProvider: signInProvider,
 	}, nil
 }
 
@@ -181,7 +173,16 @@ func bearerToken(header string) (string, error) {
 	return strings.TrimSpace(parts[1]), nil
 }
 
-func inferAuthProvider(_ domain.AuthClaims) string {
-	// TODO: read cognito:username / identities claim for Google vs email.
-	return domain.AuthProviderEmail
+func inferAuthProvider(claims domain.AuthClaims) string {
+	switch claims.SignInProvider {
+	case "google.com":
+		return domain.AuthProviderGoogle
+	case "password":
+		return domain.AuthProviderEmail
+	default:
+		if claims.SignInProvider != "" {
+			return domain.AuthProviderGoogle
+		}
+		return domain.AuthProviderEmail
+	}
 }

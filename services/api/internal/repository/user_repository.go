@@ -29,18 +29,18 @@ func (r *UserRepository) requireDB() error {
 	return nil
 }
 
-// GetByCognitoSub returns a user by Cognito subject.
-func (r *UserRepository) GetByCognitoSub(ctx context.Context, cognitoSub string) (*domain.User, error) {
+// GetByFirebaseUID returns a user by Firebase UID.
+func (r *UserRepository) GetByFirebaseUID(ctx context.Context, firebaseUID string) (*domain.User, error) {
 	if err := r.requireDB(); err != nil {
 		return nil, err
 	}
 	const q = `
-		SELECT id, cognito_sub, name, email, phone, avatar_url, auth_provider,
+		SELECT id, firebase_uid, name, email, phone, avatar_url, auth_provider,
 		       email_verified, role, created_at, updated_at
 		FROM users
-		WHERE cognito_sub = $1
+		WHERE firebase_uid = $1
 	`
-	row := r.db.Pool.QueryRow(ctx, q, cognitoSub)
+	row := r.db.Pool.QueryRow(ctx, q, firebaseUID)
 	return scanUser(row)
 }
 
@@ -50,7 +50,7 @@ func (r *UserRepository) GetByID(ctx context.Context, id uuid.UUID) (*domain.Use
 		return nil, err
 	}
 	const q = `
-		SELECT id, cognito_sub, name, email, phone, avatar_url, auth_provider,
+		SELECT id, firebase_uid, name, email, phone, avatar_url, auth_provider,
 		       email_verified, role, created_at, updated_at
 		FROM users
 		WHERE id = $1
@@ -60,11 +60,11 @@ func (r *UserRepository) GetByID(ctx context.Context, id uuid.UUID) (*domain.Use
 }
 
 // UpdateProfile updates mutable user fields.
-func (r *UserRepository) UpdateProfile(ctx context.Context, cognitoSub string, name *string, phone, avatarURL *string) (*domain.User, error) {
+func (r *UserRepository) UpdateProfile(ctx context.Context, firebaseUID string, name *string, phone, avatarURL *string) (*domain.User, error) {
 	if err := r.requireDB(); err != nil {
 		return nil, err
 	}
-	u, err := r.GetByCognitoSub(ctx, cognitoSub)
+	u, err := r.GetByFirebaseUID(ctx, firebaseUID)
 	if err != nil {
 		return nil, err
 	}
@@ -79,14 +79,14 @@ func (r *UserRepository) UpdateProfile(ctx context.Context, cognitoSub string, n
 	}
 	const q = `
 		UPDATE users SET name=$2, phone=$3, avatar_url=$4, updated_at=NOW()
-		WHERE cognito_sub=$1
-		RETURNING id, cognito_sub, name, email, phone, avatar_url, auth_provider,
+		WHERE firebase_uid=$1
+		RETURNING id, firebase_uid, name, email, phone, avatar_url, auth_provider,
 		          email_verified, role, created_at, updated_at
 	`
-	return scanUser(r.db.Pool.QueryRow(ctx, q, cognitoSub, u.Name, u.Phone, u.AvatarURL))
+	return scanUser(r.db.Pool.QueryRow(ctx, q, firebaseUID, u.Name, u.Phone, u.AvatarURL))
 }
 
-// UpsertFromClaims creates or updates a user from Cognito token claims.
+// UpsertFromClaims creates or updates a user from Firebase ID token claims.
 func (r *UserRepository) UpsertFromClaims(ctx context.Context, claims domain.AuthClaims, authProvider string, input *domain.SyncProfileInput) (*domain.User, error) {
 	if err := r.requireDB(); err != nil {
 		return nil, err
@@ -106,16 +106,16 @@ func (r *UserRepository) UpsertFromClaims(ctx context.Context, claims domain.Aut
 	}
 
 	const q = `
-		INSERT INTO users (cognito_sub, name, email, avatar_url, auth_provider, email_verified, role)
+		INSERT INTO users (firebase_uid, name, email, avatar_url, auth_provider, email_verified, role)
 		VALUES ($1, $2, $3, $4, $5, $6, $7)
-		ON CONFLICT (cognito_sub) DO UPDATE SET
+		ON CONFLICT (firebase_uid) DO UPDATE SET
 			name = EXCLUDED.name,
 			email = EXCLUDED.email,
 			avatar_url = COALESCE(EXCLUDED.avatar_url, users.avatar_url),
 			auth_provider = EXCLUDED.auth_provider,
 			email_verified = EXCLUDED.email_verified,
 			updated_at = NOW()
-		RETURNING id, cognito_sub, name, email, phone, avatar_url, auth_provider,
+		RETURNING id, firebase_uid, name, email, phone, avatar_url, auth_provider,
 		          email_verified, role, created_at, updated_at
 	`
 	row := r.db.Pool.QueryRow(ctx, q,
@@ -127,7 +127,7 @@ func (r *UserRepository) UpsertFromClaims(ctx context.Context, claims domain.Aut
 func scanUser(row pgx.Row) (*domain.User, error) {
 	var u domain.User
 	err := row.Scan(
-		&u.ID, &u.CognitoSub, &u.Name, &u.Email, &u.Phone, &u.AvatarURL,
+		&u.ID, &u.FirebaseUID, &u.Name, &u.Email, &u.Phone, &u.AvatarURL,
 		&u.AuthProvider, &u.EmailVerified, &u.Role, &u.CreatedAt, &u.UpdatedAt,
 	)
 	if errors.Is(err, pgx.ErrNoRows) {

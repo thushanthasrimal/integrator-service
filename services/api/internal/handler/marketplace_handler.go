@@ -159,3 +159,43 @@ func (h *MarketplaceHandler) ListBids(c *fiber.Ctx) error {
 	}
 	return response.JSON(c, fiber.StatusOK, fiber.Map{"bids": bids})
 }
+
+func (h *MarketplaceHandler) CreateInquiry(c *fiber.Ctx) error {
+	claims, _ := middleware.GetClaims(c)
+	id, err := uuid.Parse(c.Params("id"))
+	if err != nil {
+		return response.Fail(c, apperrors.BadRequest("invalid listing id"))
+	}
+	var in domain.CreateListingInquiryInput
+	if err := c.BodyParser(&in); err != nil {
+		return response.Fail(c, apperrors.BadRequest("invalid request body"))
+	}
+	inq, err := h.marketplace.CreateInquiry(c.Context(), claims.Sub, id, in)
+	if err != nil {
+		return response.Fail(c, err)
+	}
+	return response.JSON(c, fiber.StatusCreated, inq)
+}
+
+func (h *MarketplaceHandler) ListListingInquiries(c *fiber.Ctx) error {
+	claims, _ := middleware.GetClaims(c)
+	id, err := uuid.Parse(c.Params("id"))
+	if err != nil {
+		return response.Fail(c, apperrors.BadRequest("invalid listing id"))
+	}
+	list, err := h.marketplace.ListListingInquiries(c.Context(), claims.Sub, id)
+	if err != nil {
+		return response.Fail(c, err)
+	}
+	return response.JSON(c, fiber.StatusOK, fiber.Map{"inquiries": list})
+}
+
+func (h *MarketplaceHandler) ListMyInquiries(c *fiber.Ctx) error {
+	claims, _ := middleware.GetClaims(c)
+	role := c.Query("role")
+	list, err := h.marketplace.ListMyInquiries(c.Context(), claims.Sub, role)
+	if err != nil {
+		return response.Fail(c, err)
+	}
+	return response.JSON(c, fiber.StatusOK, fiber.Map{"inquiries": list})
+}

@@ -27,7 +27,7 @@ Run SQL files in order (`001` → `007`) with [golang-migrate](https://github.co
 
 ### Local auth
 
-Set `AUTH_DISABLED=true` in `.env` to skip Cognito JWT validation (development only).
+Set `AUTH_DISABLED=true` in `.env` to skip Firebase JWT validation (development only).
 
 ## API surface (`/v1`)
 
@@ -46,4 +46,4 @@ Payment confirmation is **webhook-only** (PayHere `md5sig`); listing/verificatio
 
 ## Configuration
 
-See `services/api/.env.example` for Cognito, PayHere, S3, and fee settings (`VERIFICATION_FEE_LKR`, `LISTING_FEE_LKR`).
+See `services/api/.env.example` for Firebase, PayHere, S3, and fee settings (`VERIFICATION_FEE_LKR`, `LISTING_FEE_LKR`).

@@ -45,8 +45,8 @@ func NewPaymentService(
 	}
 }
 
-func (s *PaymentService) resolveUser(ctx context.Context, cognitoSub string) (*domain.User, error) {
-	user, err := s.users.GetByCognitoSub(ctx, cognitoSub)
+func (s *PaymentService) resolveUser(ctx context.Context, firebaseUID string) (*domain.User, error) {
+	user, err := s.users.GetByFirebaseUID(ctx, firebaseUID)
 	if err != nil {
 		if isNotFound(err) {
 			return nil, apperrors.Unauthorized("user profile not synced")
@@ -56,11 +56,11 @@ func (s *PaymentService) resolveUser(ctx context.Context, cognitoSub string) (*d
 	return user, nil
 }
 
-func (s *PaymentService) CreateVerificationCheckout(ctx context.Context, cognitoSub string, in domain.CreateVerificationPaymentInput) (*domain.PayHereCheckoutPayload, error) {
+func (s *PaymentService) CreateVerificationCheckout(ctx context.Context, firebaseUID string, in domain.CreateVerificationPaymentInput) (*domain.PayHereCheckoutPayload, error) {
 	if s.cfg.PayHereMerchantID == "" || s.cfg.PayHereMerchantSecret == "" {
 		return nil, apperrors.Internal("PayHere is not configured", nil)
 	}
-	user, err := s.resolveUser(ctx, cognitoSub)
+	user, err := s.resolveUser(ctx, firebaseUID)
 	if err != nil {
 		return nil, err
 	}
@@ -95,11 +95,11 @@ func (s *PaymentService) CreateVerificationCheckout(ctx context.Context, cognito
 	return s.buildCheckout(user, orderID, amount, "GearHound Vehicle Verification"), nil
 }
 
-func (s *PaymentService) CreateListingCheckout(ctx context.Context, cognitoSub string, in domain.CreateListingPaymentInput) (*domain.PayHereCheckoutPayload, error) {
+func (s *PaymentService) CreateListingCheckout(ctx context.Context, firebaseUID string, in domain.CreateListingPaymentInput) (*domain.PayHereCheckoutPayload, error) {
 	if s.cfg.PayHereMerchantID == "" || s.cfg.PayHereMerchantSecret == "" {
 		return nil, apperrors.Internal("PayHere is not configured", nil)
 	}
-	user, err := s.resolveUser(ctx, cognitoSub)
+	user, err := s.resolveUser(ctx, firebaseUID)
 	if err != nil {
 		return nil, err
 	}
@@ -133,6 +133,34 @@ func (s *PaymentService) CreateListingCheckout(ctx context.Context, cognitoSub s
 		return nil, err
 	}
 	return s.buildCheckout(user, orderID, amount, "GearHound Listing Publication"), nil
+}
+
+// MockCompleteListingPayment activates a PAYMENT_PENDING listing owned by the caller.
+// Used by the Flutter mock payment screen until PayHere is wired.
+func (s *PaymentService) MockCompleteListingPayment(ctx context.Context, firebaseUID string, in domain.MockCompleteListingPaymentInput) (*domain.MarketplaceListing, error) {
+	user, err := s.resolveUser(ctx, firebaseUID)
+	if err != nil {
+		return nil, err
+	}
+	l, err := s.listings.GetByID(ctx, in.ListingID)
+	if err != nil {
+		return nil, err
+	}
+	if l.SellerID != user.ID {
+		return nil, apperrors.Forbidden("not your listing")
+	}
+	if l.Status != domain.ListingStatusPaymentPending {
+		return nil, apperrors.BadRequest("listing is not pending payment")
+	}
+	if err := s.listings.ActivateListing(ctx, l.ID); err != nil {
+		return nil, err
+	}
+	_ = s.social.CreateNotification(ctx, user.ID, "payment.success", map[string]any{
+		"type":       "listing",
+		"listing_id": l.ID,
+		"mock":       true,
+	})
+	return s.listings.GetByID(ctx, l.ID)
 }
 
 func (s *PaymentService) buildCheckout(user *domain.User, orderID string, amount decimal.Decimal, items string) *domain.PayHereCheckoutPayload {

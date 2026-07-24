@@ -44,6 +44,11 @@ type CreateListingPaymentInput struct {
 	ListingID uuid.UUID `json:"listing_id"`
 }
 
+// MockCompleteListingPaymentInput activates a listing without PayHere (Phase 1 / dev).
+type MockCompleteListingPaymentInput struct {
+	ListingID uuid.UUID `json:"listing_id"`
+}
+
 // PayHereCheckoutPayload is returned to the mobile client.
 type PayHereCheckoutPayload struct {
 	CheckoutURL string `json:"checkout_url"`

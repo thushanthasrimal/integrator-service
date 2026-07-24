@@ -32,8 +32,9 @@ func init() {
 	fiberLambda = fiberadapter.New(application.Fiber)
 }
 
-func handler(ctx context.Context, req events.APIGatewayProxyRequest) (events.APIGatewayProxyResponse, error) {
-	return fiberLambda.ProxyWithContext(ctx, req)
+// HTTP API (API Gateway v2) uses payload format 2.0.
+func handler(ctx context.Context, req events.APIGatewayV2HTTPRequest) (events.APIGatewayV2HTTPResponse, error) {
+	return fiberLambda.ProxyWithContextV2(ctx, req)
 }
 
 func main() {

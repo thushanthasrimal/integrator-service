@@ -1,0 +1,6 @@
+aws_region          = "ap-southeast-1"
+environment         = "dev"
+project             = "gearhound"
+firebase_project_id = "gearhound-a73a1"
+# db_password       = "set via -var or TF_VAR_db_password"
+# lambda_zip_path   = "../../../services/api/bin/bootstrap.zip"
