@@ -36,9 +36,16 @@ func (s *UserService) SyncProfile(ctx context.Context, claims domain.AuthClaims,
 	return s.users.UpsertFromClaims(ctx, claims, authProvider, &input)
 }
 
-// GetByID returns a public user profile by ID.
+// GetByID returns a public user profile by ID (no email/phone).
 func (s *UserService) GetByID(ctx context.Context, id uuid.UUID) (*domain.User, error) {
-	return s.users.GetByID(ctx, id)
+	user, err := s.users.GetByID(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	user.Email = ""
+	user.Phone = nil
+	user.EmailVerified = false
+	return user, nil
 }
 
 // UpdateMe updates the authenticated user's profile.

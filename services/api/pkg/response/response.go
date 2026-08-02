@@ -1,6 +1,8 @@
 package response
 
 import (
+	"log/slog"
+
 	"github.com/gofiber/fiber/v2"
 	"github.com/noventra/gearhound/services/api/pkg/apperrors"
 )
@@ -31,6 +33,7 @@ func Fail(c *fiber.Ctx, err error) error {
 			},
 		})
 	}
+	slog.Error("unhandled API error", "err", err, "path", c.Path(), "method", c.Method())
 	return c.Status(fiber.StatusInternalServerError).JSON(ErrorBody{
 		Error: ErrorDetail{
 			Code:    "INTERNAL_ERROR",

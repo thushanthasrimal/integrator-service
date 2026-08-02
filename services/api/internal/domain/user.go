@@ -19,7 +19,7 @@ type User struct {
 	ID            uuid.UUID `json:"id"`
 	FirebaseUID   string    `json:"-"`
 	Name          string    `json:"name"`
-	Email         string    `json:"email"`
+	Email         string    `json:"email,omitempty"`
 	Phone         *string   `json:"phone,omitempty"`
 	AvatarURL     *string   `json:"avatar_url,omitempty"`
 	AuthProvider  string    `json:"auth_provider"`

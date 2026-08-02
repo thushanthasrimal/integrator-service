@@ -57,6 +57,8 @@ func NewFiberApp(cfg *config.Config, auth *middleware.AuthMiddleware, users *rep
 	authGroup.Get("/users/me", h.User.GetMe)
 	authGroup.Put("/users/me", h.User.UpdateMe)
 	authGroup.Get("/users/me/inquiries", h.Marketplace.ListMyInquiries)
+	authGroup.Get("/users/me/conversations", h.Marketplace.ListMyConversations)
+	authGroup.Get("/users/me/conversations/unread-count", h.Marketplace.UnreadConversationCount)
 	authGroup.Post("/auth/sync-profile", h.User.SyncProfile)
 	authGroup.Get("/users/:id", h.User.GetByID)
 	authGroup.Post("/users/:id/follow", h.Follow.FollowUser)
@@ -65,6 +67,7 @@ func NewFiberApp(cfg *config.Config, auth *middleware.AuthMiddleware, users *rep
 	// Vehicles
 	authGroup.Post("/vehicles", h.Vehicle.Create)
 	authGroup.Get("/users/me/vehicles", h.Vehicle.ListMine)
+	authGroup.Get("/users/:id/vehicles", h.Vehicle.ListByOwner)
 	authGroup.Get("/vehicles/:id", h.Vehicle.GetByID)
 	authGroup.Put("/vehicles/:id", h.Vehicle.Update)
 	authGroup.Delete("/vehicles/:id", h.Vehicle.Delete)
@@ -90,6 +93,11 @@ func NewFiberApp(cfg *config.Config, auth *middleware.AuthMiddleware, users *rep
 	authGroup.Get("/marketplace/listings/:id/bids", h.Marketplace.ListBids)
 	authGroup.Post("/marketplace/listings/:id/inquiries", h.Marketplace.CreateInquiry)
 	authGroup.Get("/marketplace/listings/:id/inquiries", h.Marketplace.ListListingInquiries)
+	authGroup.Post("/marketplace/listings/:id/conversations", h.Marketplace.OpenConversation)
+	authGroup.Get("/marketplace/listings/:id/conversations", h.Marketplace.ListListingConversations)
+	authGroup.Get("/conversations/:id", h.Marketplace.GetConversation)
+	authGroup.Get("/conversations/:id/messages", h.Marketplace.ListMessages)
+	authGroup.Post("/conversations/:id/messages", h.Marketplace.SendMessage)
 
 	// Payments
 	authGroup.Post("/payments/create-verification", h.Payment.CreateVerification)

@@ -82,6 +82,18 @@ func (h *VehicleHandler) ListMine(c *fiber.Ctx) error {
 	return response.JSON(c, fiber.StatusOK, fiber.Map{"vehicles": list})
 }
 
+func (h *VehicleHandler) ListByOwner(c *fiber.Ctx) error {
+	id, err := uuid.Parse(c.Params("id"))
+	if err != nil {
+		return response.Fail(c, apperrors.BadRequest("invalid user id"))
+	}
+	list, err := h.vehicles.ListByOwnerPublic(c.Context(), id)
+	if err != nil {
+		return response.Fail(c, err)
+	}
+	return response.JSON(c, fiber.StatusOK, fiber.Map{"vehicles": list})
+}
+
 func (h *VehicleHandler) PresignMedia(c *fiber.Ctx) error {
 	return h.presign(c, true)
 }

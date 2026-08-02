@@ -65,3 +65,21 @@ func (s *S3Storage) PresignPut(ctx context.Context, key, contentType string) (up
 	}
 	return out.URL, expiresIn, nil
 }
+
+// PresignGet returns a time-limited HTTPS URL for reading an object.
+func (s *S3Storage) PresignGet(ctx context.Context, key string) (string, error) {
+	if s.bucket == "" {
+		return fmt.Sprintf("https://mock-s3.local/get/%s", key), nil
+	}
+	if s.presigner == nil {
+		return "", fmt.Errorf("s3 presigner not configured")
+	}
+	out, err := s.presigner.PresignGetObject(ctx, &s3.GetObjectInput{
+		Bucket: aws.String(s.bucket),
+		Key:    aws.String(key),
+	}, s3.WithPresignExpires(s.expiry))
+	if err != nil {
+		return "", fmt.Errorf("presign get: %w", err)
+	}
+	return out.URL, nil
+}

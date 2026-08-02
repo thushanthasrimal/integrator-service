@@ -43,6 +43,8 @@ type VehicleMedia struct {
 	MediaType string    `json:"media_type"`
 	SortOrder int       `json:"sort_order"`
 	CreatedAt time.Time `json:"created_at"`
+	// URL is a short-lived signed GET URL for displaying the media.
+	URL string `json:"url,omitempty"`
 }
 
 // VehicleDocument is an uploaded document reference.

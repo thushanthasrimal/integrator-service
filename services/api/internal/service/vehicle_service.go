@@ -53,6 +53,7 @@ func (s *VehicleService) GetByID(ctx context.Context, id uuid.UUID, includeRelat
 		v.Media, _ = s.vehicles.ListMedia(ctx, id)
 		v.Documents, _ = s.vehicles.ListDocuments(ctx, id)
 		v.Modifications, _ = s.vehicles.ListModifications(ctx, id)
+		s.attachMediaURLs(ctx, v.Media)
 	}
 	return v, nil
 }
@@ -62,7 +63,36 @@ func (s *VehicleService) ListMine(ctx context.Context, firebaseUID string) ([]do
 	if err != nil {
 		return nil, err
 	}
-	return s.vehicles.ListByOwner(ctx, user.ID)
+	list, err := s.vehicles.ListByOwner(ctx, user.ID)
+	if err != nil {
+		return nil, err
+	}
+	for i := range list {
+		list[i].Media, _ = s.vehicles.ListMedia(ctx, list[i].ID)
+		s.attachMediaURLs(ctx, list[i].Media)
+	}
+	return list, nil
+}
+
+// ListByOwnerPublic returns another user's vehicles for their public profile.
+// Sensitive identifiers and documents are omitted.
+func (s *VehicleService) ListByOwnerPublic(ctx context.Context, ownerID uuid.UUID) ([]domain.Vehicle, error) {
+	if _, err := s.users.GetByID(ctx, ownerID); err != nil {
+		return nil, err
+	}
+	list, err := s.vehicles.ListByOwner(ctx, ownerID)
+	if err != nil {
+		return nil, err
+	}
+	for i := range list {
+		list[i].ChassisNo = nil
+		list[i].EngineNo = nil
+		list[i].Documents = nil
+		list[i].Media, _ = s.vehicles.ListMedia(ctx, list[i].ID)
+		s.attachMediaURLs(ctx, list[i].Media)
+		list[i].Modifications, _ = s.vehicles.ListModifications(ctx, list[i].ID)
+	}
+	return list, nil
 }
 
 func (s *VehicleService) Update(ctx context.Context, firebaseUID string, id uuid.UUID, in domain.UpdateVehicleInput) (*domain.Vehicle, error) {
@@ -123,7 +153,14 @@ func (s *VehicleService) ConfirmMedia(ctx context.Context, firebaseUID string, v
 	if mediaType == "" {
 		mediaType = "photo"
 	}
-	return s.vehicles.AddMedia(ctx, vehicleID, in.S3Key, mediaType, sortOrder)
+	media, err := s.vehicles.AddMedia(ctx, vehicleID, in.S3Key, mediaType, sortOrder)
+	if err != nil {
+		return nil, err
+	}
+	if url, err := s.storage.PresignGet(ctx, media.S3Key); err == nil {
+		media.URL = url
+	}
+	return media, nil
 }
 
 func (s *VehicleService) PresignDocument(ctx context.Context, firebaseUID string, vehicleID uuid.UUID, in domain.PresignUploadInput) (*domain.PresignUploadResponse, error) {
@@ -206,4 +243,20 @@ func (s *VehicleService) ensureOwner(ctx context.Context, firebaseUID string, ve
 		return apperrors.Forbidden("not the vehicle owner")
 	}
 	return nil
+}
+
+func (s *VehicleService) attachMediaURLs(ctx context.Context, media []domain.VehicleMedia) {
+	if s.storage == nil || len(media) == 0 {
+		return
+	}
+	for i := range media {
+		if media[i].S3Key == "" {
+			continue
+		}
+		url, err := s.storage.PresignGet(ctx, media[i].S3Key)
+		if err != nil {
+			continue
+		}
+		media[i].URL = url
+	}
 }

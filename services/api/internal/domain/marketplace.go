@@ -50,8 +50,10 @@ type UpdateListingInput struct {
 
 // ListingFilters for search.
 type ListingFilters struct {
+	Query        string
 	Brand        string
 	Model        string
+	SellerID     *uuid.UUID
 	YearMin      *int
 	YearMax      *int
 	PriceMin     *decimal.Decimal
@@ -89,4 +91,37 @@ type ListingInquiry struct {
 // CreateListingInquiryInput is the buyer contact-seller payload.
 type CreateListingInquiryInput struct {
 	Message string `json:"message"`
+}
+
+// ListingConversation is a buyer↔seller chat about one listing.
+type ListingConversation struct {
+	ID           uuid.UUID       `json:"id"`
+	ListingID    uuid.UUID       `json:"listing_id"`
+	BuyerID      uuid.UUID       `json:"buyer_id"`
+	SellerID     uuid.UUID       `json:"seller_id"`
+	CreatedAt    time.Time       `json:"created_at"`
+	UpdatedAt    time.Time       `json:"updated_at"`
+	ListingTitle string          `json:"listing_title,omitempty"`
+	CoverURL     string          `json:"cover_url,omitempty"`
+	LastMessage  *ListingMessage `json:"last_message,omitempty"`
+	UnreadCount  int             `json:"unread_count"`
+}
+
+// ListingMessage is one chat message in a listing conversation.
+type ListingMessage struct {
+	ID             uuid.UUID `json:"id"`
+	ConversationID uuid.UUID `json:"conversation_id"`
+	SenderID       uuid.UUID `json:"sender_id"`
+	Body           string    `json:"body"`
+	CreatedAt      time.Time `json:"created_at"`
+}
+
+// OpenConversationInput opens or continues a listing chat.
+type OpenConversationInput struct {
+	Message string `json:"message"`
+}
+
+// SendMessageInput sends a chat reply.
+type SendMessageInput struct {
+	Body string `json:"body"`
 }

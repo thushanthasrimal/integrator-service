@@ -51,7 +51,7 @@ func New(ctx context.Context, cfg *config.Config) (*Application, error) {
 
 	userSvc := service.NewUserService(userRepo)
 	vehicleSvc := service.NewVehicleService(vehicleRepo, userRepo, s3Storage)
-	marketplaceSvc := service.NewMarketplaceService(marketplaceRepo, vehicleRepo, userRepo)
+	marketplaceSvc := service.NewMarketplaceService(marketplaceRepo, vehicleRepo, userRepo, s3Storage)
 	verificationSvc := service.NewVerificationService(verificationRepo, vehicleRepo, userRepo, socialRepo, s3Storage)
 	paymentSvc := service.NewPaymentService(cfg, paymentRepo, verificationRepo, marketplaceRepo, vehicleRepo, userRepo, socialRepo)
 	followSvc := service.NewFollowService(followRepo, userRepo, vehicleRepo)
